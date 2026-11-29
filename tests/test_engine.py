@@ -1,0 +1,367 @@
+import shutil
+import subprocess
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from lyric_mpvmerger.alignment import align, roman
+from lyric_mpvmerger.engine import request_id
+from lyric_mpvmerger.evidence import caption_tokens
+from lyric_mpvmerger.fingerprint import RATE, locate, signature
+from lyric_mpvmerger.media import Media, chapter_windows, episode_name, identify
+from lyric_mpvmerger.providers import UtaNetLines, candidates, liriqo, lrc_lines
+from lyric_mpvmerger.review import review_html
+from lyric_mpvmerger.singing import _attach_words, force
+from lyric_mpvmerger.state import Problem, Store
+from lyric_mpvmerger.subtitles import HEADER, karaoke_text, render, shift_script
+from lyric_mpvmerger.translate import clean_for_translation, translate_cues
+
+
+class EngineTests(unittest.TestCase):
+    def test_release_and_season(self):
+        self.assertEqual(episode_name("[Group] Some Show - 08v2 (1080p) [abc].mkv"), ("Some Show", 8))
+        self.assertEqual(episode_name("Some.Show.S02E08.name.mkv"), ("Some Show Season 2", 8))
+        self.assertEqual(episode_name("opaque.webm"), ("", 0))
+
+    def test_chapter_bounds(self):
+        self.assertEqual(chapter_windows([dict(title="Opening", time=10), dict(title="Part A", time=100)], 200), {"OP": (10, 100)})
+        self.assertEqual(chapter_windows([dict(title="Episode", time=0)], 1430), {})
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is required for the Matroska timestamp regression")
+    def test_japanese_captions_use_song_relative_times(self):
+        with tempfile.TemporaryDirectory() as folder:
+            subtitles = Path(folder) / "ja.srt"
+            media = Path(folder) / "test.mkv"
+            subtitles.write_text("1\n00:00:09,000 --> 00:00:10,500\n窓辺の夜\n\n"
+                                 "2\n00:00:13,000 --> 00:00:14,500\n緑の扉\n", encoding="utf-8")
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=32x32:r=1:d=16",
+                            "-i", str(subtitles), "-c:v", "ffv1", "-c:s", "srt", str(media)], check=True, capture_output=True)
+            _, events = caption_tokens(Media(str(media), 16, "", [1], {}), {}, 8, 7)[0]
+            self.assertEqual([(c["start"], c["end"]) for c in events], [(1, 2.5), (5, 6.5)])
+
+    def test_opaque_stream_isolation(self):
+        m = Media("http://127.0.0.1/stream", 100, "0:1", [], {})
+        self.assertIsNone(request_id(m, {}))
+        self.assertNotEqual(request_id(m, {"session": "1"}), request_id(m, {"session": "2"}))
+        self.assertEqual(identify("http://localhost/file/11?filename=Test%20show%20-%2003.mkv&token=private", ""), ("Test show", 3))
+        st1 = Media(f"http://127.0.0.1:11470/{'a'*40}/0?tr=one", 1420, "0:1", [], {})
+        st2 = Media(f"http://127.0.0.1:11470/{'A'*40}/0?tr=two", 1420, "0:1", [], {})
+        self.assertIsNotNone(request_id(st1, {}))
+        self.assertEqual(request_id(st1, {"session": "s1"}), request_id(st2, {"session": "s2"}))
+
+    def test_hint_filename_never_includes_stream_query_token(self):
+        self.assertEqual(identify("http://localhost/api/stream/batch%2F%5Bx%5D%20Blue%20Night%20-%2008v2.mkv?token=secret", ""), ("Blue Night", 8))
+
+    def test_stremio_loopback_stats_name(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import json, threading
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+            def do_GET(self):
+                body = json.dumps({"streamName": "Batch/[SubsPlease] Reiwa no Dara-san - 05 (1080p).mkv"}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        with HTTPServer(("127.0.0.1", 0), Handler) as srv:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                url = f"http://127.0.0.1:{srv.server_port}/{'a'*40}/0?tr=udp%3A%2F%2Fexample"
+                self.assertEqual(identify(url, "Stremio"), ("Reiwa no Dara-san", 5))
+            finally:
+                srv.shutdown()
+
+    def test_loopback_content_disposition_name(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+            def do_HEAD(self):
+                self.send_response(200)
+                self.send_header("Content-Disposition", 'inline; filename="[SubsPlease] Magical Explorer - 08 (1080p).mkv"')
+                self.end_headers()
+        with HTTPServer(("127.0.0.1", 0), Handler) as srv:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                url = f"http://127.0.0.1:{srv.server_port}/api/v1/directstream/stream?id=abc123&token=xyz"
+                self.assertEqual(identify(url, ""), ("Magical Explorer", 8))
+            finally:
+                srv.shutdown()
+
+    def test_provider_fallback_after_unavailable_service(self):
+        class Net:
+            online = False
+            def get(self, url, *args, **kwargs):
+                if "liriqo" in url:
+                    raise Problem("temporarily unavailable")
+                return [dict(id=99, trackName="A", artistName="B", syncedLyrics="[00:03.20]夜空", plainLyrics=None)]
+        notes = []
+        found = list(candidates(Net(), "A", "B", ["liriqo","lrclib"], notes))
+        self.assertEqual(found[0]["lines"][0], {"text": "夜空", "start": 3.2})
+        self.assertEqual(notes, ["temporarily unavailable"])
+
+    def test_lrclib_title_fallback_matches_japanese_artist_tags(self):
+        class Net:
+            online = False
+            def get(self, url, params=None, *args, **kwargs):
+                if "itunes" in url:
+                    return {"results": [{"trackName": "Suffer", "artistName": "岡崎体育"}]}
+                if "lrclib" in url:
+                    if (params or {}).get("artist_name") == "岡崎体育":
+                        return [dict(id=77, trackName="Suffer", artistName="岡崎体育", plainLyrics="夜明けまで\n走るだけ")]
+                    if "artist_name" not in (params or {}):
+                        return [dict(id=88, trackName="GORI", artistName="真白(CV.花澤香菜)", plainLyrics="ゴリゴリ\nダンス")]
+                return []
+        found1 = list(candidates(Net(), "Suffer", "Taiiku Okazaki", ["lrclib"], []))
+        self.assertEqual(found1[0]["source"], "LRCLIB #77")
+        found2 = list(candidates(Net(), "GORI", "Kana Hanazawa", ["lrclib"], []))
+        self.assertEqual(found2[0]["source"], "LRCLIB #88")
+
+    def test_public_page_reads_only_lyric_element(self):
+        parser = UtaNetLines()
+        parser.feed('<title>No</title><div id="kashi_area">青<ruby>空<rt>そら</rt></ruby><br/>星</div><p>No</p>')
+        self.assertEqual("".join(parser.content), "青空\n星")
+
+    def test_report_escapes_lyrics_and_shows_episode_time(self):
+        page = review_html({"series":"Test","episode":1,"placements":{"OP":{"start":50,"end":140,"title":"Song","method":"chapter"}},
+                            "alignment":{"OP":{"matches":[dict(start=1.2,end=4,line=1,text="<tag>")]}}})
+        self.assertIn("0:51.20", page)
+        self.assertIn("&lt;tag&gt;", page)
+        self.assertNotIn("<tag>", page)
+
+    def test_timed_units_and_attribution(self):
+        class MockNet:
+            def get(self, *args, **kwargs):
+                return {"tracks": [dict(provider="test", nativeWordTiming=True, timed=[
+                    {"text": "夕空", "start": 1250, "end": 2060,
+                     "words": [{"text": "夕空", "start": 1250, "end": 2060}]}])]}
+        c = liriqo(MockNet(), "A", "B")[0]
+        self.assertEqual(c["source"], "LiriQo / test")
+        self.assertEqual(c["lines"][0]["words"][0]["start"], 1.25)
+        self.assertEqual(lrc_lines("[offset:100]\n[00:01.10][00:02.10]星"), [dict(text="星", start=1), dict(text="星", start=2)])
+
+    def test_karaoke_preserves_real_gaps(self):
+        line = dict(text="AB", start=5, end=8, words=[dict(text="A", start=5, end=5.5), dict(text="B", start=6, end=8)])
+        self.assertEqual(karaoke_text(dict(line=line, start=10, end=13)), r"{\kt0\kf50}A{\kt100\kf200}B")
+        # Leading punctuation keeps exact word timings, and wordless lines get a smooth line sweep.
+        quoted = dict(text="「特別だよ」って", start=0.0, end=2.0)
+        spans = [[i * .1, (i + 1) * .1, 0.0] for i in range(len(roman(quoted["text"])))]
+        _attach_words(quoted, spans)
+        self.assertTrue(quoted.get("words") and quoted["words"][0]["text"].startswith("「"))
+        self.assertIn(r"\kf", karaoke_text(dict(line=quoted, start=0.0, end=2.0)))
+        plain_line = dict(text="Under the broken sky", start=1.0, end=4.0)
+        self.assertEqual(karaoke_text(dict(line=plain_line, start=1.0, end=4.0)), r"{\kt0\kf300}Under the broken sky")
+
+    def test_draft_source_can_skip_repeat_and_reorder(self):
+        source = [dict(text=t) for t in ("眠っている白い時計", "青い風が吹いている", "窓辺に夜が降りてくる", "古い地図をたたむ")]
+        evidence = [dict(start=i*3, end=i*3+2, text=t) for i, t in enumerate(
+            ("窓辺に夜が降りてくる", "青い風が吹いている", "まったく別の言葉だよ", "青い風が吹いている"))]
+        cues, report = align(source, evidence, 14)
+        self.assertEqual([c["source_line"] for c in cues], [3, 2, 2])
+        self.assertEqual([x["line"] for x in report["unplaced_source_lines"]], [1, 4])
+        self.assertEqual(report["unmatched_audio_ranges"], [[6, 8]])
+        self.assertEqual([c["line"]["text"] for c in cues], [source[i]["text"] for i in (2, 1, 1)])
+
+    def test_filter_and_shift_retains_ruby_layout(self):
+        script = HEADER + "Dialogue: 0,0:00:05.00,0:00:07.01,Default,,0,0,0,,ordinary dialogue\n"
+        script += "Dialogue: 1,0:00:05.00,0:00:07.01,OPED_Lyrics_,,0,0,0,," + r"{\pos(200,30)}テスト, lyrics" + "\n"
+        result, count = shift_script(script, 10.2, (5, 8), "merger")
+        self.assertEqual(count, 1)
+        self.assertNotIn("ordinary dialogue", result)
+        self.assertIn(r"{\pos(200,30)}テスト, lyrics", result)
+        self.assertIn("0:00:15.20,0:00:17.21", result)
+
+    def test_fingerprint_shift_ambiguity_and_changed_cut(self):
+        rng = np.random.default_rng(125)
+        def music():
+            f = np.repeat(rng.integers(110, 1700, 100), RATE // 10)
+            return (16000 * np.sin(2 * np.pi * np.cumsum(f) / RATE)).astype("<i2")
+        a, b = music(), music()
+        ref = signature(a.tobytes())
+        self.assertAlmostEqual(locate(ref, signature(np.r_[b, a, b].tobytes()))[0], 10, delta=.06)
+        self.assertIsNone(locate(ref, signature(np.r_[a, b, a].tobytes())))
+        self.assertIsNone(locate(ref, signature(np.r_[b, a[:32000], b[32000:]].tobytes())))
+
+    def test_ctc_allows_blank_between_repeated_letters(self):
+        vocab = {"a": 1, "[PAD]": 3}
+        scores = np.full((50, 4), -10.)
+        scores[:, 3] = 0
+        for t in (10, 28):
+            scores[t:t+3, 3] = -10
+            scores[t:t+3, 1] = 0
+        spans, support = force(scores, vocab, "aa", 0, 1)
+        self.assertLess(spans[0][1], spans[1][0])
+        self.assertGreater(support, .9)
+
+    def test_sung_romanization_handles_ruby_and_song_readings(self):
+        self.assertEqual(roman("閃光、宇宙(そら)を穿いて"), roman("閃光、そらを穿いて"))
+        self.assertTrue(roman("聞ーいーてーナーイー").startswith("kiite"))
+        self.assertEqual(roman("日向ぼっこ"), "hinatabokko")
+        self.assertEqual(roman("古の禁足地"), "inishienokinsokuchi")
+        self.assertIn("kimi", roman("傷だらけの君癒せるRemedy"))
+
+    def test_concurrent_store_creation_and_atomic_tracks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            def use(i):
+                s = Store(temp)
+                try:
+                    s.put(str(i), i)
+                    return s.write_ass("日本語")
+                finally:
+                    s.db.close()
+            with ThreadPoolExecutor(6) as ex:
+                paths = list(ex.map(use, range(12)))
+            self.assertEqual(len(set(paths)), 1)
+            self.assertEqual(Path(paths[0]).read_text(encoding="utf-8-sig"), "日本語")
+
+    def test_english_translation_rendering_and_caching(self):
+        from unittest.mock import patch
+        self.assertEqual(clean_for_translation("異界現世(あちこち) 聞ーいーてー"), "異界現世 聞いて")
+        with tempfile.TemporaryDirectory() as temp:
+            store = Store(temp)
+            try:
+                settings = dict(online=True, english=True, english_position="bottom", translator="google",
+                                translator_url="", translator_model="", translator_api_key="",
+                                karaoke=True, furigana=True)
+                cues = [
+                    dict(start=1.0, end=4.0, line=dict(text="青い風が吹いている")),
+                    dict(start=4.5, end=7.0, line=dict(text="Under the broken sky")),
+                ]
+                with patch("lyric_mpvmerger.translate._google_translate_batch", return_value=["A blue wind is blowing"]) as mocked:
+                    translate_cues(cues, settings, store)
+                    self.assertEqual(cues[0].get("english"), "A blue wind is blowing")
+                    self.assertNotIn("english", cues[1])
+                    mocked.assert_called_once()
+                    # Second call hits SQLite cache without calling Google again.
+                    cues2 = [dict(start=1.0, end=4.0, line=dict(text="青い風が吹いている"))]
+                    translate_cues(cues2, settings, store)
+                    self.assertEqual(cues2[0].get("english"), "A blue wind is blowing")
+                    mocked.assert_called_once()
+                ass = render(cues, settings)
+                self.assertIn("Style: English,", ass)
+                self.assertIn(r"{\an2\pos(640,694)", ass)
+                self.assertIn("A blue wind is blowing", ass)
+                # Japanese-only mode omits English lines.
+                jp_only = render(cues, {**settings, "japanese": True, "english": False})
+                self.assertIn(",Lyrics,", jp_only)
+                self.assertNotIn(",English,", jp_only)
+                # English-only mode omits Japanese/furigana and still shows already-English lyrics.
+                en_only = render(cues, {**settings, "japanese": False, "english": True})
+                self.assertNotIn(",Lyrics,", en_only)
+                self.assertNotIn(",Reading,", en_only)
+                self.assertIn("A blue wind is blowing", en_only)
+                self.assertIn("Under the broken sky", en_only)
+                # Neither mode produces no Dialogue events.
+                none_ass = render(cues, {**settings, "japanese": False, "english": False})
+                self.assertNotIn("Dialogue:", none_ass)
+                # Font size settings take effect immediately during render.
+                big_ass = render(cues, {**settings, "japanese_font_size": 52, "english_font_size": 46})
+                self.assertIn(r"\fs52}", big_ass)
+                self.assertIn(r"\fs46}", big_ass)
+            finally:
+                store.db.close()
+
+    def test_onnx_model_discovery_and_config_validation(self):
+        import json
+        from unittest.mock import patch
+        from lyric_mpvmerger.model_files import REVISION
+        from lyric_mpvmerger.onnx_inference import find_onnx_model
+        from lyric_mpvmerger.state import config
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "portable"
+            store_dir = Path(tmp) / "appdata"
+            p_dir = root / "models" / REVISION
+            s_dir = store_dir / "models" / REVISION
+            p_dir.mkdir(parents=True)
+            s_dir.mkdir(parents=True)
+            (p_dir / "vocab.json").write_text("{}", encoding="utf-8")
+            (s_dir / "vocab.json").write_text("{}", encoding="utf-8")
+            # Write > 1MB stub files so size guard passes
+            (p_dir / "model_fp16.onnx").write_bytes(b"0" * 1_100_000)
+            (s_dir / "model_fp32.onnx").write_bytes(b"0" * 1_100_000)
+            with patch("lyric_mpvmerger.onnx_inference.ROOT", root), \
+                 patch("lyric_mpvmerger.onnx_inference.available_providers", return_value=["DmlExecutionProvider", "CPUExecutionProvider"]):
+                found = find_onnx_model(store_dir, {"inference_device": "auto", "inference_precision": "auto"})
+                self.assertIsNotNone(found)
+                self.assertEqual(found[0], p_dir / "model_fp16.onnx")
+                # Explicit fp32 resolves model_fp32.onnx from store_dir even when portable root has fp16
+                found32 = find_onnx_model(store_dir, {"inference_device": "auto", "inference_precision": "fp32"})
+                self.assertEqual(found32[0], s_dir / "model_fp32.onnx")
+            cfg_file = Path(tmp) / "cfg.json"
+            cfg_file.write_text(json.dumps({
+                "inference_device": "gpu",
+                "inference_precision": "fp16",
+                "daemon_idle_seconds": 120,
+                "preload_model": False,
+            }), encoding="utf-8")
+            loaded = config(cfg_file)
+            self.assertEqual(loaded["inference_device"], "gpu")
+            self.assertEqual(loaded["daemon_idle_seconds"], 120)
+            self.assertFalse(loaded["preload_model"])
+
+    def test_persistent_daemon_residency_and_shutdown(self):
+        import threading
+        import time
+        from unittest.mock import patch
+        from lyric_mpvmerger import daemon as dmod
+
+        class FakeEngine:
+            def __init__(self, model_path, settings):
+                self.model_path = model_path
+                self.loaded = False
+                self.provider = "DmlExecutionProvider"
+                self.load_seconds = 0.05
+                self.requests = 0
+
+            def ensure_loaded(self):
+                self.loaded = True
+
+            def unload(self):
+                self.loaded = False
+
+            def infer(self, pcm_bytes):
+                self.ensure_loaded()
+                self.requests += 1
+                return b"\x00" * 128
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store_dir = Path(tmp)
+            fake_model = store_dir / "model_fp16.onnx"
+            fake_model.write_bytes(b"0" * 1_100_000)
+            settings = {"inference_device": "auto", "inference_precision": "auto",
+                        "daemon_idle_seconds": 60, "preload_model": True}
+            with patch.object(dmod, "find_onnx_model", return_value=(fake_model, store_dir / "vocab.json")), \
+                 patch.object(dmod, "OnnxSingingEngine", FakeEngine):
+                t = threading.Thread(target=dmod.run_daemon, args=(settings, store_dir), daemon=True)
+                t.start()
+                try:
+                    for _ in range(40):
+                        st = dmod.daemon_status(store_dir)
+                        if st and st.get("loaded"):
+                            break
+                        time.sleep(0.05)
+                    st = dmod.daemon_status(store_dir)
+                    self.assertIsNotNone(st)
+                    self.assertTrue(st["loaded"])
+                    self.assertEqual(st["provider"], "DmlExecutionProvider")
+                    out1 = dmod.infer_via_daemon(b"\x00" * 2000, settings, store_dir)
+                    out2 = dmod.infer_via_daemon(b"\x00" * 2000, settings, store_dir)
+                    self.assertEqual(len(out1), 128)
+                    self.assertEqual(len(out2), 128)
+                    st2 = dmod.daemon_status(store_dir)
+                    self.assertEqual(st2["requests"], 2)
+                finally:
+                    dmod.stop_daemon(store_dir)
+                    t.join(timeout=3)
+                self.assertIsNone(dmod.daemon_status(store_dir))
+
+
+if __name__ == "__main__":
+    unittest.main()

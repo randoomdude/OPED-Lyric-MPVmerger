@@ -1,0 +1,41 @@
+{
+  "online": true,
+  "providers": ["liriqo", "lrclib"],
+  "alignment": "auto",
+  "whisper_model": "medium",
+  "furigana": true,
+  "karaoke": true,
+  "japanese": true,
+  "japanese_font_size": 40,
+  "english": true,
+  "english_position": "bottom",
+  "english_font_size": 38,
+  "osd_notifications": true,
+  "inference_device": "auto",
+  "inference_precision": "auto",
+  "daemon_idle_seconds": 300,
+  "preload_model": true,
+  "translator": "google",
+  "translator_url": "",
+  "translator_model": "",
+  "translator_api_key": "",
+  "mpv": "",
+  "ffmpeg": "",
+  "ffprobe": "",
+  "python": "",
+  "series": {
+    "Reiwa no Dara-san": {
+      "mal_id": 63082,
+      "songs": {
+        "Daradara♡Dancing": {"uta_net_id": 396251},
+        "Hinata Bokko": {"title": "ひなたぼっこ", "artist": "REIRIE", "uta_net_id": 395635}
+      }
+    },
+    "Toaru Anbu no Item": {
+      "mal_id": 61014,
+      "songs": {
+        "Meltdowner": {"title": "原子崩し(メルトダウナー)", "artist": "岸田教団&THE明星ロケッツ", "uta_net_id": 400649}
+      }
+    }
+  }
+}
