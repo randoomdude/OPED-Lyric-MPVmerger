@@ -13,6 +13,7 @@ from .daemon import infer_via_daemon
 from .media import extract, proc
 from .model_files import REVISION
 from .onnx_inference import OnnxSingingEngine, find_onnx_model, find_vocab, model_search_dirs
+from .readings import analyze_line, candidate_readings, romaji_for_segments
 from .state import ROOT, Problem, digest, worker_python
 from .subtitles import converter
 
@@ -82,12 +83,14 @@ def greedy(scores, vocab):
             for a, b in zip(changes, changes[1:]) if int(best[a]) in letters]
 
 
-def force(scores, vocab, text, lo, hi, min_support=.38):
-    """CTC Viterbi alignment with free leading/trailing audio and mandatory repeated-letter blanks."""
-    spelling = roman(text)
+def _force_spelling(scores, vocab, spelling, lo, hi, min_support=.38):
+    """CTC Viterbi forced alignment on a lowercase romaji string; returns (spans, support, path_score)."""
     if not spelling:
         return None
-    ids = [vocab[c] for c in spelling]
+    try:
+        ids = [vocab[c] for c in spelling]
+    except KeyError:
+        return None
     a, b = max(0, int(lo / .02)), min(len(scores), int(hi / .02))
     block = scores[a:b]
     blank = vocab["[PAD]"]
@@ -111,7 +114,8 @@ def force(scores, vocab, text, lo, hi, min_support=.38):
         prev[0] = 0
         last_scores.append(prev[-2])
     t = int(np.argmax(last_scores))
-    if not np.isfinite(last_scores[t]):
+    path_score = float(last_scores[t])
+    if not np.isfinite(path_score):
         return None
     state = len(states) - 2
     spans = [[None, None, -np.inf] for _ in ids]
@@ -126,10 +130,79 @@ def force(scores, vocab, text, lo, hi, min_support=.38):
         t -= 1
     if any(w[0] is None for w in spans):
         return None
-    support = np.mean([np.exp(w[2]) for w in spans])
+    support = float(np.mean([np.exp(w[2]) for w in spans]))
     if support < min_support:
         return None
-    return spans, round(float(support), 3)
+    return spans, round(support, 3), path_score
+
+
+def force(scores, vocab, text, lo, hi, min_support=.38, explicit_ruby=None):
+    """CTC Viterbi alignment with free leading/trailing audio and mandatory repeated-letter blanks."""
+    res = _force_spelling(scores, vocab, roman(text, explicit_ruby=explicit_ruby), lo, hi, min_support=min_support)
+    if res is None:
+        return None
+    return res[0], res[1]
+
+
+def disambiguate_cue_readings(cue, scores, vocab, duration):
+    """Use already-computed Wav2Vec2 CTC emissions to disambiguate sung readings (e.g. 明日 あした/あす, 行く いく/ゆく)."""
+    line = cue.get("line") or {}
+    text = line.get("text") or ""
+    if not text:
+        return []
+    clean, segments = analyze_line(text, explicit_ruby=line.get("ruby"))
+    ambiguous = candidate_readings(clean, segments)
+    if not ambiguous:
+        return []
+    lo = max(0.0, float(cue["start"]) - .18)
+    hi = min(float(duration), float(cue["end"]) + .18)
+    base_rom, base_rspans = romaji_for_segments(segments, sung_particles=True)
+    base_res = _force_spelling(scores, vocab, base_rom, lo, hi, min_support=0.0)
+    if not base_res:
+        return []
+    base_spans, base_sup, base_path = base_res
+    anchor_start, anchor_end = base_spans[0][0], base_spans[-1][1]
+    overrides = []
+
+    for seg_idx, alts in ambiguous[:4]:
+        r0, r1 = base_rspans[seg_idx]
+        if r1 <= r0 or r1 > len(base_spans):
+            continue
+        base_word_sup = float(np.mean([np.exp(base_spans[k][2]) for k in range(r0, r1)]))
+        best_choice = None
+        for alt in alts:
+            trial = [dict(s) for s in segments]
+            trial[seg_idx]["reading"] = alt
+            alt_rom, alt_rspans = romaji_for_segments(trial, sung_particles=True)
+            ar0, ar1 = alt_rspans[seg_idx]
+            if ar1 <= ar0:
+                continue
+            alt_res = _force_spelling(scores, vocab, alt_rom, lo, hi, min_support=0.0)
+            if not alt_res:
+                continue
+            alt_spans, alt_sup, alt_path = alt_res
+            if ar1 > len(alt_spans):
+                continue
+            # Prevent free-start/end shortcuts from chopping >0.22s off boundary words to score higher.
+            if abs(alt_spans[0][0] - anchor_start) > .22 or abs(alt_spans[-1][1] - anchor_end) > .22:
+                continue
+            alt_word_sup = float(np.mean([np.exp(alt_spans[k][2]) for k in range(ar0, ar1)]))
+            # Require both a clear local phoneme win and a meaningful full-line Viterbi score gain.
+            if alt_word_sup >= .45 and alt_word_sup >= base_word_sup + .08 and alt_path >= base_path + 1.5:
+                gain = (alt_word_sup - base_word_sup) + min(0.5, (alt_path - base_path) / 40.0)
+                if best_choice is None or gain > best_choice[0]:
+                    best_choice = (gain, alt, trial, alt_spans, alt_sup, alt_path, alt_rspans)
+        if best_choice is not None:
+            _, alt, segments, base_spans, base_sup, base_path, base_rspans = best_choice
+            segments[seg_idx]["source"] = "acoustic"
+            seg = segments[seg_idx]
+            overrides.append({"start": seg["start"], "end": seg["end"], "base": seg["text"],
+                              "reading": alt, "source": "acoustic"})
+
+    if overrides:
+        cue["reading_overrides"] = overrides
+        cue["acoustic_support"] = max(float(cue.get("acoustic_support") or 0.0), base_sup)
+    return overrides
 
 
 def _display_chunks(text):
@@ -397,7 +470,8 @@ def align_singing(lines, evidence, duration):
             lo = max(lo, (rough[i - 1]["end"] + cue["start"]) / 2)
         if i + 1 < len(rough):
             hi = min(hi, (rough[i + 1]["start"] + cue["end"]) / 2)
-        found = force(scores, vocab, cue["line"]["text"], lo, hi, min_support=.32)
+        found = force(scores, vocab, cue["line"]["text"], lo, hi, min_support=.32,
+                      explicit_ruby=cue["line"].get("ruby"))
         if not found:
             continue
         spans, support = found
@@ -408,11 +482,18 @@ def align_singing(lines, evidence, duration):
         cue.update(line=line, acoustic_support=support)
         finished.append(cue)
     finished = _recover_gaps(lines, finished, tokens, scores, vocab, duration)
+    for cue in finished:
+        disambiguate_cue_readings(cue, scores, vocab, duration)
     used = {c["source_line"] for c in finished}
     report["matched_events"] = len(finished)
     report["unplaced_source_lines"] = [dict(line=i + 1, text=l["text"]) for i, l in enumerate(lines) if i + 1 not in used]
-    report["matches"] = [dict(line=c["source_line"], start=c["start"], end=c["end"], similarity=c["score"],
-                              acoustic_support=c["acoustic_support"]) for c in finished]
+    report["matches"] = [
+        dict(line=c["source_line"], start=c["start"], end=c["end"], similarity=c["score"],
+             acoustic_support=c["acoustic_support"],
+             **({"acoustic_readings": [f"{o['base']}→{o['reading']}" for o in c["reading_overrides"]]}
+                if c.get("reading_overrides") else {}))
+        for c in finished
+    ]
     gaps = []
     for token in tokens:
         if any(c["start"] <= (token["start"] + token["end"]) / 2 <= c["end"] for c in finished):

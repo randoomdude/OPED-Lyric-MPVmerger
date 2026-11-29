@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 def notices(destination):
     destination.mkdir(exist_ok=True)
     shutil.copyfile(Path(sys.base_prefix) / "LICENSE.txt", destination / "Python.txt")
-    packages = "numpy rapidfuzz pykakasi jaconv deprecated wrapt requests urllib3 certifi charset-normalizer idna pyinstaller onnxruntime-directml".split()
+    packages = "numpy rapidfuzz pykakasi fugashi unidic-lite jaconv deprecated wrapt requests urllib3 certifi charset-normalizer idna pyinstaller onnxruntime-directml".split()
     for package in packages:
         try:
             dist = metadata.distribution(package)
@@ -47,7 +47,8 @@ def main():
     with tempfile.TemporaryDirectory(dir=args.work_dir, prefix="lyric-mpvmerger-build-") as tmp:
         scratch = Path(tmp)
         subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--console", "--name", "Lyric-MPVmerger",
-                        "--collect-all", "pykakasi", "--collect-all", "rapidfuzz", "--collect-all", "onnxruntime",
+                        "--collect-all", "pykakasi", "--collect-all", "fugashi", "--collect-all", "unidic_lite",
+                        "--collect-all", "rapidfuzz", "--collect-all", "onnxruntime",
                         "--exclude-module", "tkinter", "--exclude-module", "torch", "--exclude-module", "transformers",
                         "--distpath", str(scratch / "dist"), "--workpath", str(scratch / "work"),
                         "--specpath", str(scratch / "spec"), str(ROOT / "run.py")], check=True)

@@ -51,7 +51,7 @@ Lyrics attach to mpv's `secondary-sid` slot so existing dialogue and signs stay 
 | `japanese` / `english` | `true` / `true` | Toggle Japanese karaoke + furigana (top) and English translation (bottom). |
 | `japanese_font_size` / `english_font_size` | `40` / `38` | Subtitle font sizes (`12`–`96`). |
 | `english_position` | `"bottom"` | `"bottom"` or `"top"` (below Japanese). |
-| `furigana` / `karaoke` | `true` / `true` | Render dictionary furigana readings and `\kf` karaoke sweeps. |
+| `furigana` / `karaoke` | `true` / `true` | Render morphological furigana (kanji-only, acoustically disambiguated) and `\kf` karaoke sweeps. |
 | `osd_notifications` | `true` | Show mpv OSD notifications when tracks finish loading. |
 | `translator` | `"google"` | `"google"` (free, cached in SQLite), `"lmstudio"` (local OpenAI-compatible server), or `"llm"` (custom `translator_url`, `translator_model`, `translator_api_key`). |
 | `inference_device` | `"auto"` | `"auto"`, `"gpu"` (DirectML / CUDA), or `"cpu"`. |
@@ -65,7 +65,7 @@ Lyrics attach to mpv's `secondary-sid` slot so existing dialogue and signs stay 
 
 - **Theme detection:** Identifies the series from filenames, loopback stream headers (`Content-Disposition` / Stremio `stats.json`), or manual overrides; looks up OP/ED metadata and compares audio fingerprints against the episode, with labeled chapter and [AniSkip](https://github.com/aniskip/aniskip-api) support.
 - **Lyric sources:** Fetches lyrics from [LiriQo](https://github.com/AlFarrizi-Studio/LiriQo), [LRCLIB](https://lrclib.net/docs), or configured Uta-Net song IDs.
-- **Acoustic alignment:** Uses embedded Japanese captions, the local [Japanese karaoke forced-alignment model](https://huggingface.co/NextFire/mms-300m-ForcedAligner-karaoke-ja-Latn) (via native ONNX Runtime DirectML GPU/CPU daemon or legacy PyTorch worker), or locally cached Whisper weights.
+- **Acoustic alignment & furigana:** Uses embedded Japanese captions, the local [Japanese karaoke forced-alignment model](https://huggingface.co/NextFire/mms-300m-ForcedAligner-karaoke-ja-Latn) (via native ONNX Runtime DirectML GPU/CPU daemon or legacy PyTorch worker), or locally cached Whisper weights. Furigana combines morphological analysis (`fugashi` + `unidic-lite` with okurigana stripping), preserved explicit `<ruby>`/`漢字(かな)` annotations, Wav2Vec2 CTC acoustic reading disambiguation (e.g., `明日` `あした` vs `あす`, `行く` `いく` vs `ゆく`), and optional LLM gikun refinement when `translator` is set to `lmstudio`/`llm`.
 - **Persistent inference daemon:** A shared loopback daemon keeps ONNX model weights resident across OP/ED lookups, episode changes, and multiple mpv windows without duplicating VRAM, then unloads cleanly when idle.
 
 > **Note:** Automatically generated tracks are drafts. Open the timing review (**Ctrl+Alt+J**) to inspect episode-time placements, unmatched vocal spans, and unplaced full-song lines.

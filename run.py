@@ -13,6 +13,7 @@ from lyric_mpvmerger.media import hidden, remote, source_path
 from lyric_mpvmerger.model_files import install
 from lyric_mpvmerger.onnx_inference import available_providers, find_onnx_model
 from lyric_mpvmerger.providers import Network, candidates, lrc_lines
+from lyric_mpvmerger.readings import has_mecab
 from lyric_mpvmerger.review import write_review
 from lyric_mpvmerger.server import serve
 from lyric_mpvmerger.state import ROOT, Problem, Store, atomic_write, config, executable, worker_python
@@ -209,6 +210,7 @@ def main():
             onnx_hit = find_onnx_model(store.folder, settings)
             result.update(
                 data=str(store.folder),
+                furigana_engine="fugashi+unidic-lite" if has_mecab() else "pykakasi",
                 onnx_providers=available_providers(),
                 onnx_model=str(onnx_hit[0]) if onnx_hit else None,
                 daemon=daemon_status(store.folder) or {"status": "stopped"},

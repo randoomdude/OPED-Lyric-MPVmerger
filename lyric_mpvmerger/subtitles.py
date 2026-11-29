@@ -4,6 +4,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
+from .readings import INLINE_RUBY_RE, KANJI_RE, _pykakasi, analyze_line, reading_text
 from .state import Problem
 
 
@@ -78,34 +79,41 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
-@lru_cache(maxsize=1)
 def converter():
-    from pykakasi import kakasi
-    return kakasi()
+    return _pykakasi()
 
 
 @lru_cache(maxsize=4096)
 def reading(text):
-    return "".join(t["hira"] for t in converter().convert(text))
+    return reading_text(text)
 
 
 def width(text):
     return sum(0 if unicodedata.combining(c) else 1 if unicodedata.east_asian_width(c) in "WF" else .5 for c in text)
 
 
-def karaoke_text(cue):
+def _clean_ruby_display(text):
+    return INLINE_RUBY_RE.sub(r"\1", text)
+
+
+def karaoke_text(cue, display_text=None):
     line = cue["line"]
+    raw_text = line["text"]
+    shown = raw_text if display_text is None else display_text
     words = line.get("words") or []
     duration = cue["end"] - cue["start"]
-    fallback = r"{\kt0\kf%d}" % max(1, round(100 * duration)) + plain(line["text"]) if duration > 0 else plain(line["text"])
-    if not words or "".join(w["text"] for w in words) != line["text"]:
+    fallback = r"{\kt0\kf%d}" % max(1, round(100 * duration)) + plain(shown) if duration > 0 else plain(shown)
+    if not words:
+        return fallback
+    cleaned_words = [dict(w, text=_clean_ruby_display(w["text"])) for w in words] if shown != raw_text else words
+    if "".join(w["text"] for w in cleaned_words) != shown:
         return fallback
     original = line.get("end", 0) - line.get("start", 0)
     if original <= 0 or abs(original - duration) > max(.3, .10 * duration):
         return fallback
     out = []
     previous = line["start"]
-    for w in words:
+    for w in cleaned_words:
         if not previous <= w["start"] < w["end"] <= line["end"] + .01:
             return fallback
         a = round(100 * (w["start"] - line["start"]) * duration / original)
@@ -125,23 +133,26 @@ def render(cues, settings):
     for cue in cues:
         a, b = stamp(cue["start"]), stamp(cue["end"])
         source = cue["line"]["text"]
+        explicit_ruby = cue["line"].get("ruby")
+        overrides = cue.get("reading_overrides")
+        display, segments = analyze_line(source, explicit_ruby=explicit_ruby, overrides=overrides)
         jp_size = jp_max
         if show_jp:
-            jp_size = min(jp_max, int(1210 / max(1, width(source))))
-            lyric = karaoke_text(cue) if settings["karaoke"] else plain(source)
+            jp_size = min(jp_max, int(1210 / max(1, width(display))))
+            lyric = karaoke_text(cue, display_text=display) if settings["karaoke"] else plain(display)
             rows.append(f"Dialogue: 0,{a},{b},Lyrics,,0,0,0,," + r"{\an8\pos(640,%d)\fs%d}" % (top_y, jp_size) + lyric + "\n")
-            if settings["furigana"] and re.search(r"[\u3400-\u9fff々]", source):
-                left = (1280 - jp_size * width(source)) / 2
-                for token in converter().convert(source):
-                    original, kana = token["orig"], token["hira"]
+            if settings["furigana"] and KANJI_RE.search(display):
+                left = (1280 - jp_size * width(display)) / 2
+                for seg in segments:
+                    original, kana = seg["text"], seg["reading"]
                     span = width(original) * jp_size
-                    if re.search(r"[\u3400-\u9fff々]", original) and re.fullmatch(r"[ぁ-ゖー]+", kana):
+                    if kana and KANJI_RE.search(original) and re.fullmatch(r"[ぁ-ゖー]+", kana):
                         font = max(9, min(ruby_max, int((span + 2) / max(1, width(kana)))))
                         x = round(left + span / 2)
                         rows.append(f"Dialogue: 1,{a},{b},Reading,,0,0,0,," + r"{\an2\pos(%d,%d)\fs%d}" % (x, top_y, font) + plain(kana) + "\n")
                     left += span
         if show_en:
-            eng = cue.get("english") or (source if not show_jp and not re.search(r"[ぁ-ゖァ-ヺ一-龯々]", source) else "")
+            eng = cue.get("english") or (display if not show_jp and not re.search(r"[ぁ-ゖァ-ヺ一-龯々]", display) else "")
             if eng:
                 esize = min(int(settings.get("english_font_size", 38)), int(1220 / max(1, width(eng))))
                 en_top_y = top_y + jp_size + 12

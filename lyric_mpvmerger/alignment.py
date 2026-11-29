@@ -7,7 +7,8 @@ from functools import lru_cache
 from rapidfuzz.fuzz import ratio
 
 from .media import key
-from .subtitles import converter, reading
+from .readings import analyze_line, romaji_for_segments
+from .subtitles import reading
 
 
 RUBY_RE = re.compile(r"[一-龯々ヶ]+[\(（]([ぁ-ゖァ-ヺー]+)[\)）]")
@@ -21,7 +22,7 @@ def sung_text(text):
     # Remove decorative stretch marks attached to kanji/hiragana (e.g. 聞ーいーてー -> 聞いて).
     text = re.sub(r"([一-龯々])ー+", r"\1", text)
     text = re.sub(r"([ぁ-ゖ])ー+(?=[ぁ-ゖ])", r"\1", text)
-    # Fix common pykakasi reading errors in song lyrics.
+    # Fix common fallback reading errors in song lyrics.
     text = text.replace("日向ぼっこ", "ひなたぼっこ")
     text = re.sub(r"古(?=(?:の|より))", "いにしえ", text)
     text = KIMI_COMPOUND.sub("きみ", text)
@@ -34,8 +35,18 @@ def forms(text):
 
 
 @lru_cache(maxsize=4096)
-def roman(text):
-    return "".join(re.findall("[a-z]", "".join(t["hepburn"] for t in converter().convert(sung_text(text))).lower()))
+def _roman_cached(text):
+    _, segs = analyze_line(text)
+    rom, _ = romaji_for_segments(segs, sung_particles=True)
+    return rom
+
+
+def roman(text, explicit_ruby=None, overrides=None):
+    if explicit_ruby is None and overrides is None:
+        return _roman_cached(text)
+    _, segs = analyze_line(text, explicit_ruby=explicit_ruby, overrides=overrides)
+    rom, _ = romaji_for_segments(segs, sung_particles=True)
+    return rom
 
 
 def align(lines, tokens, duration, latin=False):

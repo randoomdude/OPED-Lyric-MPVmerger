@@ -299,8 +299,36 @@ def candidates(net, title, artist, providers, notes):
 class UtaNetLines(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.depth = self.reading = 0
+        self.depth = self.reading = self.in_ruby = self.in_rt = 0
         self.content = []
+        self._ruby_base = []
+        self._ruby_rt = []
+        self._line_buf = []
+        self._line_rubies = []
+        self._all_lines = []
+
+    def _flush_line(self):
+        raw = "".join(self._line_buf)
+        stripped = raw.strip()
+        if stripped:
+            lead = len(raw) - len(raw.lstrip())
+            rubies = []
+            for item in self._line_rubies:
+                s = item["start"] - lead
+                e = item["end"] - lead
+                if 0 <= s < e <= len(stripped) and stripped[s:e] == item["base"] and item["reading"]:
+                    rubies.append({"start": s, "end": e, "base": item["base"], "reading": item["reading"]})
+            entry = {"text": stripped}
+            if rubies:
+                entry["ruby"] = rubies
+            self._all_lines.append(entry)
+        self._line_buf = []
+        self._line_rubies = []
+
+    def parsed_lines(self):
+        if self._line_buf:
+            self._flush_line()
+        return list(self._all_lines)
 
     def handle_starttag(self, tag, attrs):
         if tag == "div":
@@ -308,25 +336,69 @@ class UtaNetLines(HTMLParser):
                 self.depth += 1
         elif self.depth and tag == "br":
             self.content.append("\n")
-        elif self.depth and tag in ("rt", "rp"):
+            self._flush_line()
+        elif self.depth and tag == "ruby":
+            self.in_ruby += 1
+            self._ruby_base = []
+            self._ruby_rt = []
+        elif self.depth and tag == "rt":
+            self.reading += 1
+            self.in_rt += 1
+        elif self.depth and tag == "rp":
             self.reading += 1
 
     def handle_endtag(self, tag):
         if self.depth and tag == "div":
             self.depth -= 1
-        elif self.reading and tag in ("rt", "rp"):
+            if not self.depth:
+                self._flush_line()
+        elif tag == "rt" and self.in_rt:
+            self.in_rt -= 1
+            if self.reading:
+                self.reading -= 1
+        elif tag == "rp" and self.reading:
             self.reading -= 1
+        elif tag == "ruby" and self.in_ruby:
+            self.in_ruby -= 1
+            base = "".join(self._ruby_base)
+            rt = "".join(self._ruby_rt).strip()
+            if base and rt:
+                cur_len = sum(len(x) for x in self._line_buf)
+                start = cur_len - len(base)
+                if start >= 0:
+                    self._line_rubies.append({"start": start, "end": cur_len, "base": base, "reading": rt})
+            self._ruby_base = []
+            self._ruby_rt = []
 
     def handle_data(self, data):
-        if self.depth and not self.reading:
-            self.content.append(data)
+        if not self.depth:
+            return
+        if self.in_rt:
+            self._ruby_rt.append(data)
+            return
+        if self.reading:
+            return
+        self.content.append(data)
+        if "\n" in data:
+            parts = data.split("\n")
+            for idx, part in enumerate(parts):
+                if part:
+                    self._line_buf.append(part)
+                    if self.in_ruby:
+                        self._ruby_base.append(part)
+                if idx < len(parts) - 1:
+                    self._flush_line()
+        else:
+            self._line_buf.append(data)
+            if self.in_ruby:
+                self._ruby_base.append(data)
 
 
 def uta_net_song(net, ident, title, artist):
     if not re.fullmatch(r"[1-9]\d{0,8}", str(ident)):
         raise Problem("Invalid Uta-Net song ID in the series configuration.")
     url = f"https://www.uta-net.com/song/{ident}/"
-    saved = net.store.get("uta-net:" + url)
+    saved = net.store.get("uta-net-v2:" + url)
     if saved:
         return saved
     if not net.online:
@@ -341,11 +413,11 @@ def uta_net_song(net, ident, title, artist):
                     raise Problem("Uta-Net response exceeded the song-page size limit.")
         parser = UtaNetLines()
         parser.feed(raw.decode("utf-8-sig"))
-        lines = [{"text": t.strip()} for t in "".join(parser.content).splitlines() if t.strip()]
+        lines = parser.parsed_lines()
     except (requests.RequestException, UnicodeError) as exc:
         raise Problem("The configured Uta-Net song page is unavailable.") from exc
     if not 1 <= len(lines) <= 600:
         raise Problem("Uta-Net did not return readable lyric lines.")
     result = {"source": f"Uta-Net #{ident}", "url": url, "title": title, "artist": artist, "lines": lines}
-    net.store.put("uta-net:" + url, result)
+    net.store.put("uta-net-v2:" + url, result)
     return result

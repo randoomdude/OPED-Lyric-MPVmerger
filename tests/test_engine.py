@@ -362,6 +362,123 @@ class EngineTests(unittest.TestCase):
                     t.join(timeout=3)
                 self.assertIsNone(dmod.daemon_status(store_dir))
 
+    def test_morphological_furigana_and_okurigana_stripping(self):
+        from lyric_mpvmerger.readings import analyze_line, has_mecab
+        self.assertTrue(has_mecab())
+
+        def ruby_map(text, explicit=None):
+            clean, segs = analyze_line(text, explicit_ruby=explicit)
+            self.assertEqual("".join(s["text"] for s in segs), clean)
+            return clean, [(s["text"], s["reading"]) for s in segs if s["reading"]]
+
+        # Standalone 君 is きみ, while name suffix 田中君 is くん.
+        self.assertEqual(ruby_map("傷だらけの君癒せるRemedy")[1], [("傷", "きず"), ("君", "きみ"), ("癒", "いや")])
+        self.assertEqual(ruby_map("田中君が笑った")[1], [("田中", "たなか"), ("君", "くん"), ("笑", "わら")])
+        # Okurigana is excluded from ruby spans.
+        self.assertEqual(ruby_map("青い風が吹いている")[1], [("青", "あお"), ("風", "かぜ"), ("吹", "ふ")])
+        self.assertEqual(ruby_map("思い出が溢れ出す")[1], [("思", "おも"), ("出", "で"), ("溢", "あふ"), ("出", "だ")])
+        # Natural anime-lyric defaults for 私 / 何 / 一回 / 1人 / 日向ぼっこ / 古の.
+        self.assertEqual(ruby_map("私が何を思う何だこれ")[1], [("私", "わたし"), ("何", "なに"), ("思", "おも"), ("何", "なん")])
+        self.assertEqual(ruby_map("もう一回1人で日向ぼっこ")[1], [("一回", "いっかい"), ("1人", "ひとり"), ("日向", "ひなた")])
+
+    def test_explicit_ruby_preserved_in_utanet_and_render(self):
+        parser = UtaNetLines()
+        parser.feed('<div id="kashi_area">青<ruby>空<rt>そら</rt></ruby>の下<br/>星</div>')
+        parsed = parser.parsed_lines()
+        self.assertEqual(parsed[0]["text"], "青空の下")
+        self.assertEqual(parsed[0]["ruby"], [{"start": 1, "end": 2, "base": "空", "reading": "そら"}])
+        # Inline ruby strips (そら) from base text and renders そら above 宇宙 while keeping karaoke aligned.
+        cue = dict(
+            start=1.0, end=4.0,
+            line=dict(
+                text="閃光、宇宙(そら)を", start=1.0, end=4.0,
+                words=[
+                    dict(text="閃光、", start=1.0, end=2.0),
+                    dict(text="宇宙(そら)", start=2.0, end=3.5),
+                    dict(text="を", start=3.5, end=4.0),
+                ],
+            ),
+        )
+        ass = render([cue], dict(japanese=True, english=False, furigana=True, karaoke=True))
+        self.assertNotIn("(そら)", ass)
+        self.assertIn("宇宙", ass)
+        self.assertIn(",Reading,,0,0,0,,", ass)
+        self.assertIn("}そら\n", ass)
+        self.assertIn(r"\kf150}宇宙", ass)
+
+    def test_acoustic_ctc_reading_disambiguation(self):
+        from lyric_mpvmerger.singing import disambiguate_cue_readings
+
+        letters = "abcdefghijklmnopqrstuvwxyz"
+        vocab = {c: i + 1 for i, c in enumerate(letters)}
+        vocab["[PAD]"] = 0
+
+        def synth_scores(romaji_str):
+            # 6 frames per letter with blank padding between letters.
+            total = (len(romaji_str) + 4) * 6
+            scores = np.full((total, len(vocab)), -12.0, dtype="f")
+            scores[:, 0] = -0.05  # blank default
+            for i, ch in enumerate(romaji_str):
+                t0 = (i + 1) * 6
+                scores[t0:t0 + 4, 0] = -10.0
+                scores[t0:t0 + 4, vocab[ch]] = -0.05
+            return scores
+
+        # Case 1: Singer sings "asumowaraou" -> 明日 flips from default あした to あす.
+        scores_asu = synth_scores("asumowaraou")
+        dur_asu = len(scores_asu) * 0.02
+        cue_asu = dict(start=0.0, end=dur_asu, acoustic_support=0.5, line=dict(text="明日も笑おう"))
+        ov_asu = disambiguate_cue_readings(cue_asu, scores_asu, vocab, dur_asu)
+        self.assertEqual([(o["base"], o["reading"], o["source"]) for o in ov_asu], [("明日", "あす", "acoustic")])
+        ass_asu = render([cue_asu], dict(japanese=True, english=False, furigana=True, karaoke=False))
+        self.assertIn("}あす\n", ass_asu)
+        self.assertNotIn("}あした\n", ass_asu)
+
+        # Case 2: Singer sings "ashitamowaraou" -> 明日 stays あした (no false flip).
+        scores_ashita = synth_scores("ashitamowaraou")
+        dur_ashita = len(scores_ashita) * 0.02
+        cue_ashita = dict(start=0.0, end=dur_ashita, acoustic_support=0.8, line=dict(text="明日も笑おう"))
+        ov_ashita = disambiguate_cue_readings(cue_ashita, scores_ashita, vocab, dur_ashita)
+        self.assertEqual(ov_ashita, [])
+
+        # Case 3: Explicit ruby from source is never overwritten by acoustic disambiguation.
+        cue_explicit = dict(
+            start=0.0, end=dur_asu, acoustic_support=0.5,
+            line=dict(text="明日も笑おう", ruby=[{"start": 0, "end": 2, "base": "明日", "reading": "みらい"}]),
+        )
+        self.assertEqual(disambiguate_cue_readings(cue_explicit, scores_asu, vocab, dur_asu), [])
+
+    def test_optional_llm_reading_refinement(self):
+        from unittest.mock import patch
+        from lyric_mpvmerger.translate import refine_readings_llm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(tmp)
+            try:
+                settings = dict(online=True, furigana=True, translator="lmstudio",
+                                translator_url="", translator_model="test-llm", translator_api_key="")
+                cues = [dict(
+                    start=1.0, end=4.0,
+                    line=dict(text="永遠の運命を信じて"),
+                    reading_overrides=[{"start": 0, "end": 2, "base": "永遠", "reading": "とわ", "source": "acoustic"}],
+                )]
+                # LLM tries to override 永遠 (already acoustic-verified -> must be ignored),
+                # adds valid poetic 運命 -> さだめ, and includes invalid romaji -> must be rejected.
+                mock_out = [{"永遠": "えいえん", "運命": "さだめ", "信": "bad_romaji", "存在しない": "なし"}]
+                with patch("lyric_mpvmerger.translate._llm_readings_batch", return_value=mock_out) as mocked:
+                    refine_readings_llm(cues, settings, store)
+                    mocked.assert_called_once()
+                    by_base = {o["base"]: (o["reading"], o["source"]) for o in cues[0]["reading_overrides"]}
+                    self.assertEqual(by_base["永遠"], ("とわ", "acoustic"))
+                    self.assertEqual(by_base["運命"], ("さだめ", "llm"))
+                    self.assertNotIn("信", by_base)
+                    self.assertNotIn("存在しない", by_base)
+                    ass = render(cues, dict(japanese=True, english=False, furigana=True, karaoke=False))
+                    self.assertIn("}とわ\n", ass)
+                    self.assertIn("}さだめ\n", ass)
+            finally:
+                store.db.close()
+
 
 if __name__ == "__main__":
     unittest.main()
