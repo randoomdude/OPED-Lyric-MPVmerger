@@ -9,8 +9,17 @@ Lyric-MPVmerger detects opening and ending themes in the background while playba
 Download and extract the latest **Lyric-MPVmerger** Windows release archive, keeping the extracted folder together:
 
 1. **Direct launch:** Open **Lyric-MPVmerger.exe** and pick a local episode (or drag a video file onto the executable). For HTTP/torrent streams, paste the playable URL into **Stream URL** (and enter the series title / episode number if the URL only contains an opaque ID).
-2. **Automatic mpv / Stremio / Seanime integration:** Keep the extracted folder in a permanent location and install the mpv Lua script once:
 
+##
+
+<br>
+
+<img width="1909" height="1105" alt="image" src="https://github.com/user-attachments/assets/4b971be2-ea93-40be-abe1-2e93bd592aa4" />
+
+##
+<br>
+
+2. **Automatic mpv / Stremio / Seanime integration:** Keep the extracted folder in a permanent location and install the mpv Lua script once:
 ```powershell
 .\Lyric-MPVmerger.exe install-mpv
 ```
@@ -130,8 +139,14 @@ In a Python 3.11 virtual environment:
 
 ```powershell
 python -m pip install -r requirements.txt pyinstaller
+##
+<br>
+<img width="1909" height="1105" alt="image" src="https://github.com/user-attachments/assets/f95d103e-e0f9-45e7-b3d1-ef642259b503" />
 python -m unittest discover -s tests -v
 python build_windows.py
 ```
 
 The standalone Windows folder (including editable sources and bundled third-party license notices in `licenses/`) is written to `dist\Lyric-MPVmerger`.
+##
+<br>
+<img width="1909" height="1105" alt="image" src="https://github.com/user-attachments/assets/f95d103e-e0f9-45e7-b3d1-ef642259b503" />
