@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 from html.parser import HTMLParser
@@ -65,21 +66,176 @@ def mal_id(net, series):
     return matches.pop() if len(matches) == 1 else None
 
 
-def themes(net, mal):
-    rows = net.get("https://anisongdb.com/api/mal_ids_request", body={"mal_ids": [mal]})
-    if not isinstance(rows, list):
-        raise Problem("AniSongDB has no usable song list for this series.")
-    result = []
-    for row in rows:
-        match = re.fullmatch(r"(Opening|Ending)(?:\s+\d+)?", row.get("songType") or "", re.I)
-        if not match or row.get("isDub") or (row.get("linked_ids") or {}).get("myanimelist") != mal:
+def split_compound_title(text):
+    parts = [text.strip()]
+    for chunk in re.split(r"\s+[-–—/]\s+|\s*[()（）「」『』【】]\s*", text):
+        cleaned = chunk.strip()
+        if cleaned and cleaned not in parts:
+            parts.append(cleaned)
+    return parts
+
+
+def split_title_variants(raw_title):
+    cleaned = re.sub(r"\s+", " ", str(raw_title or "")).strip().strip('"“”')
+    if not cleaned:
+        return "", []
+    match = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", cleaned)
+    if not match:
+        return cleaned, []
+    outer = match.group(1).strip()
+    inner = match.group(2).strip()
+    # Ignore edition/version suffixes like "(TV Size)" or "(ver. 2)" as alternate titles
+    if not inner or re.fullmatch(r"(?:tv\s*(?:size|ver\.?|edit)|ver\.?\s*\d*|eps?\.?\s*[\d,-]+|dub|japanese|english)", inner, re.I):
+        return cleaned, []
+    alts = [x for x in (inner, cleaned) if x and key(x) != key(outer)]
+    return outer or cleaned, alts
+
+
+def parse_episode_ranges(text):
+    if not text:
+        return []
+    m = re.search(r"\beps?\.?\s*([0-9,\s-]+)", text, re.I)
+    if not m:
+        return []
+    ranges = []
+    for part in m.group(1).split(","):
+        part = part.strip()
+        if not part:
             continue
-        audio = row.get("audio") or ""
-        song = {"slot": "OP" if match[1].lower() == "opening" else "ED",
-                "title": row.get("songName") or "", "artist": row.get("songArtist") or "",
-                "audio": "https://naedist.animemusicquiz.com/" + audio if re.fullmatch(r"[\w-]+\.mp3", audio) else ""}
-        if song["title"] and song not in result:
-            result.append(song)
+        rm = re.fullmatch(r"(\d+)\s*-\s*(\d*)", part)
+        if rm:
+            start = int(rm.group(1))
+            end = int(rm.group(2)) if rm.group(2) else None
+            ranges.append((start, end))
+        elif part.isdigit():
+            ep = int(part)
+            ranges.append((ep, ep))
+    return ranges
+
+
+def episode_in_ranges(episode, ranges):
+    if not episode or not ranges:
+        return False
+    for start, end in ranges:
+        if episode >= start and (end is None or episode <= end):
+            return True
+    return False
+
+
+def parse_mal_themes_html(page_html):
+    """Parse OP and ED song metadata from a MyAnimeList anime page."""
+    result = []
+    op_match = re.search(r'<div[^>]+class="[^"]*js-theme-songs\s+(?:opnening|opening)[^"]*"[^>]*>', page_html, re.I)
+    ed_match = re.search(r'<div[^>]+class="[^"]*js-theme-songs\s+ending[^"]*"[^>]*>', page_html, re.I)
+    sections = []
+    if op_match:
+        # MAL embeds a streaming-links popup <table> before the opening songs <table>, so slice up to the ending section.
+        end_pos = ed_match.start() if ed_match and ed_match.start() > op_match.end() else len(page_html)
+        sections.append(("OP", page_html[op_match.end():end_pos]))
+    if ed_match:
+        tail = page_html[ed_match.end():]
+        table_end = tail.find("</table>")
+        sections.append(("ED", tail[:table_end + 8] if table_end >= 0 else tail[:12000]))
+
+    for slot, block in sections:
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", block, re.S | re.I):
+            if "theme-song-artist" not in tr and "theme-song-title" not in tr:
+                continue
+            artist_m = re.search(r'<span[^>]+class="[^"]*theme-song-artist[^"]*"[^>]*>(.*?)</span>', tr, re.S | re.I)
+            if not artist_m:
+                continue
+            artist = html_lib.unescape(re.sub(r"<[^>]+>", "", artist_m.group(1)))
+            artist = re.sub(r"^\s*by\s+", "", artist, flags=re.I)
+            artist = re.sub(r"\s+", " ", artist).strip()
+            ep_m = re.search(r'<span[^>]+class="[^"]*theme-song-episode[^"]*"[^>]*>(.*?)</span>', tr, re.S | re.I)
+            ep_text = html_lib.unescape(re.sub(r"<[^>]+>", "", ep_m.group(1))) if ep_m else ""
+
+            title_m = re.search(r'<span[^>]+class="[^"]*theme-song-title[^"]*"[^>]*>(.*?)</span>', tr, re.S | re.I)
+            if title_m:
+                raw_title = html_lib.unescape(re.sub(r"<[^>]+>", "", title_m.group(1)))
+            else:
+                before_artist = tr[:artist_m.start()]
+                before_artist = re.sub(r'<span[^>]+class="[^"]*theme-song-index[^"]*"[^>]*>.*?</span>', "", before_artist, flags=re.S | re.I)
+                before_artist = html_lib.unescape(re.sub(r"<[^>]+>", " ", before_artist))
+                quoted = re.search(r'"([^"]+)"', before_artist)
+                raw_title = quoted.group(1) if quoted else before_artist
+            raw_title = re.sub(r"^\s*\d+\s*:\s*", "", raw_title).strip()
+            title, alt_titles = split_title_variants(raw_title)
+            if not title:
+                continue
+            song = {
+                "slot": slot,
+                "title": title,
+                "artist": artist,
+                "audio": "",
+                "source": "MyAnimeList",
+            }
+            if alt_titles:
+                song["alt_titles"] = alt_titles
+            ep_ranges = parse_episode_ranges(ep_text)
+            if ep_ranges:
+                song["episodes"] = ep_ranges
+            if not any(s["slot"] == slot and key(s["title"]) == key(title) and key(s["artist"]) == key(artist) for s in result):
+                result.append(song)
+    return result
+
+
+def mal_themes(net, mal):
+    ck = f"mal-themes-v1:{int(mal)}"
+    saved = net.store.get(ck)
+    if isinstance(saved, list):
+        return saved
+    if not net.online:
+        return []
+    url = f"https://myanimelist.net/anime/{int(mal)}"
+    try:
+        with requests.get(url, timeout=(5, 12), stream=True,
+                          headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Lyric-MPVmerger/0.1"}) as r:
+            if not r.ok:
+                return []
+            raw = bytearray()
+            for chunk in r.iter_content(32768):
+                raw.extend(chunk)
+                if len(raw) > 2_500_000:
+                    break
+        page_html = raw.decode("utf-8-sig", "replace")
+    except requests.RequestException:
+        return []
+    parsed = parse_mal_themes_html(page_html)
+    net.store.put(ck, parsed, 86400 if parsed else 1800)
+    return parsed
+
+
+def themes(net, mal):
+    result = []
+    anisong_err = None
+    try:
+        rows = net.get("https://anisongdb.com/api/mal_ids_request", body={"mal_ids": [mal]})
+        if isinstance(rows, list):
+            for row in rows:
+                match = re.fullmatch(r"(Opening|Ending)(?:\s+\d+)?", row.get("songType") or "", re.I)
+                if not match or row.get("isDub") or (row.get("linked_ids") or {}).get("myanimelist") != mal:
+                    continue
+                audio = row.get("audio") or ""
+                song = {"slot": "OP" if match[1].lower() == "opening" else "ED",
+                        "title": row.get("songName") or "", "artist": row.get("songArtist") or "",
+                        "audio": "https://naedist.animemusicquiz.com/" + audio if re.fullmatch(r"[\w-]+\.mp3", audio) else ""}
+                if song["title"] and song not in result:
+                    result.append(song)
+        else:
+            anisong_err = Problem("AniSongDB has no usable song list for this series.")
+    except Problem as exc:
+        anisong_err = exc
+
+    present_slots = {s["slot"] for s in result}
+    if len(present_slots) < 2:
+        fallback = mal_themes(net, mal)
+        for song in fallback:
+            if song["slot"] not in present_slots:
+                result.append(dict(song))
+
+    if not result and anisong_err is not None:
+        raise anisong_err
     return result
 
 
@@ -154,11 +310,18 @@ def lrclib(net, title, artist, strict_artist=True):
     title_k = key(title)
     artist_k = key(artist)
     for row in data if isinstance(data, list) else []:
-        row_t = key(row.get("trackName", ""))
+        raw_track = row.get("trackName", "")
+        row_t = key(raw_track)
         row_a = key(row.get("artistName", ""))
-        if row_t != title_k and not (not strict_artist and title_k and len(title_k) >= 6 and row_t.startswith(title_k)):
-            continue
         if strict_artist and artist_k and row_a != artist_k:
+            continue
+        exact_artist = bool(artist_k and row_a == artist_k)
+        title_matched = (
+            row_t == title_k
+            or (exact_artist and any(key(part) == title_k for part in split_compound_title(raw_track)))
+            or (not strict_artist and title_k and len(title_k) >= 6 and row_t.startswith(title_k))
+        )
+        if not title_matched:
             continue
         raw_lyrics = (row.get("syncedLyrics") or "") + "\n" + (row.get("plainLyrics") or "")
         if not strict_artist and not re.search(r"[ぁ-ゖァ-ヺ一-龯々]", raw_lyrics):
@@ -239,7 +402,7 @@ def uta_net_search(net, title, artist):
     return ids
 
 
-def candidates(net, title, artist, providers, notes):
+def candidates(net, title, artist, providers, notes, alt_titles=None):
     seen = set()
     def emit(rows):
         for row in rows:
@@ -252,16 +415,24 @@ def candidates(net, title, artist, providers, notes):
             seen.add(ident)
             yield row
 
+    search_titles = [title]
+    for alt in (alt_titles or []):
+        if alt and all(key(alt) != key(existing) for existing in search_titles):
+            search_titles.append(alt)
+
     found = 0
-    for provider in providers:
-        try:
-            results = {"liriqo": liriqo, "lrclib": lrclib}[provider](net, title, artist)
-        except (Problem, TypeError, KeyError, AttributeError) as exc:
-            notes.append(str(exc))
-            continue
-        for row in emit(results):
-            found += 1
-            yield row
+    for q_title in search_titles:
+        for provider in providers:
+            try:
+                results = {"liriqo": liriqo, "lrclib": lrclib}[provider](net, q_title, artist)
+            except (Problem, TypeError, KeyError, AttributeError) as exc:
+                notes.append(str(exc))
+                continue
+            for row in emit(results):
+                found += 1
+                yield row
+        if found:
+            break
 
     # Fallback 1: If strict artist lookup missed (e.g. romaji AniSongDB artist vs Japanese tags),
     # try Japanese title/artist aliases via iTunes JP and title-only Japanese LRCLIB lookup.
@@ -278,22 +449,28 @@ def candidates(net, title, artist, providers, notes):
             if found:
                 break
         if "lrclib" in providers:
-            try:
-                for row in emit(lrclib(net, title, artist, strict_artist=False)):
-                    found += 1
-                    yield row
-            except (Problem, TypeError, KeyError, AttributeError):
-                pass
+            for q_title in search_titles:
+                try:
+                    for row in emit(lrclib(net, q_title, artist, strict_artist=False)):
+                        found += 1
+                        yield row
+                except (Problem, TypeError, KeyError, AttributeError):
+                    pass
+                if found:
+                    break
 
     # Fallback 2: Automatic Uta-Net search when primary lyric APIs have no match.
     if not found:
-        for sid in uta_net_search(net, title, artist):
-            try:
-                for row in emit([uta_net_song(net, sid, title, artist)]):
-                    found += 1
-                    yield row
-            except Problem:
-                continue
+        for q_title in search_titles:
+            for sid in uta_net_search(net, q_title, artist):
+                try:
+                    for row in emit([uta_net_song(net, sid, q_title, artist)]):
+                        found += 1
+                        yield row
+                except Problem:
+                    continue
+            if found:
+                break
 
 
 class UtaNetLines(HTMLParser):

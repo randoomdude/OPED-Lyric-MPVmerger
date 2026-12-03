@@ -479,6 +479,115 @@ class EngineTests(unittest.TestCase):
             finally:
                 store.db.close()
 
+    def test_mal_themes_fallback_lrclib_compound_and_netflix_chapters(self):
+        from unittest.mock import patch
+        from lyric_mpvmerger.media import chapter_windows
+        from lyric_mpvmerger.providers import episode_in_ranges, lrclib, parse_mal_themes_html, themes
+
+        mal_html = """
+        <div class="theme-songs js-theme-songs opnening">
+          <div class="popup"><table><tr><td>Spotify popup</td></tr></table></div>
+          <table><tr><td>
+            "Shake! spit out"<span class="theme-song-artist"> by Tempalay</span>
+            <span class="theme-song-episode">(eps 2-3,5-6,8-12)</span>
+          </td></tr><tr><td>
+            <span class="theme-song-index">1:</span>&nbsp;"Yuusha (勇者)"
+            <span class="theme-song-artist"> by YOASOBI</span>
+            <span class="theme-song-episode">(eps 1-16)</span>
+          </td></tr></table>
+        </div>
+        <div class="theme-songs js-theme-songs ending">
+          <table><tr><td>
+            "Iki (息)"<span class="theme-song-artist"> by Nowlu</span>
+            <span class="theme-song-episode">(eps 1-3,5-12)</span>
+          </td></tr></table>
+        </div>
+        """
+        parsed = parse_mal_themes_html(mal_html)
+        self.assertEqual(len(parsed), 3)
+        self.assertEqual(parsed[0]["slot"], "OP")
+        self.assertEqual(parsed[0]["title"], "Shake! spit out")
+        self.assertEqual(parsed[0]["artist"], "Tempalay")
+        self.assertTrue(episode_in_ranges(6, parsed[0]["episodes"]))
+        self.assertFalse(episode_in_ranges(4, parsed[0]["episodes"]))
+        self.assertEqual(parsed[1]["title"], "Yuusha")
+        self.assertIn("勇者", parsed[1]["alt_titles"])
+        self.assertEqual(parsed[2]["slot"], "ED")
+        self.assertEqual(parsed[2]["title"], "Iki")
+        self.assertIn("息", parsed[2]["alt_titles"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(tmp)
+            try:
+                class EmptyAniSongNet:
+                    def __init__(self, st):
+                        self.store = st
+                        self.online = True
+                    def get(self, url, params=None, body=None, ttl=0, timeout=12):
+                        if "anisongdb.com" in url:
+                            return []
+                        if "lrclib.net" in url:
+                            return [{
+                                "id": 123,
+                                "trackName": "息 - Iki",
+                                "artistName": "Nowlu",
+                                "syncedLyrics": "[00:05.00] 青い風\n[00:10.00] 息をする",
+                                "plainLyrics": "",
+                            }]
+                        return []
+
+                net = EmptyAniSongNet(store)
+                with patch("lyric_mpvmerger.providers.mal_themes", return_value=[parsed[0], parsed[2]]):
+                    got = themes(net, 64459)
+                    self.assertEqual([(g["slot"], g["title"], g["artist"]) for g in got], [
+                        ("OP", "Shake! spit out", "Tempalay"),
+                        ("ED", "Iki", "Nowlu"),
+                    ])
+
+                # AniSongDB takes priority when already populated for both slots.
+                class PopulatedAniSongNet(EmptyAniSongNet):
+                    def get(self, url, params=None, body=None, ttl=0, timeout=12):
+                        if "anisongdb.com" in url:
+                            return [
+                                {"songType": "Opening 1", "songName": "AniSong OP", "songArtist": "Artist A", "audio": "op.mp3", "linked_ids": {"myanimelist": 1}},
+                                {"songType": "Ending 1", "songName": "AniSong ED", "songArtist": "Artist B", "audio": "ed.mp3", "linked_ids": {"myanimelist": 1}},
+                            ]
+                        return super().get(url, params, body, ttl, timeout)
+
+                with patch("lyric_mpvmerger.providers.mal_themes") as mock_mal:
+                    got_asdb = themes(PopulatedAniSongNet(store), 1)
+                    mock_mal.assert_not_called()
+                    self.assertEqual(len(got_asdb), 2)
+                    self.assertTrue(got_asdb[0]["audio"].endswith("op.mp3"))
+
+                # Compound LRCLIB title "息 - Iki" matches query "Iki" or "息" with strict_artist=True.
+                self.assertEqual(len(lrclib(net, "Iki", "Nowlu", strict_artist=True)), 1)
+                self.assertEqual(len(lrclib(net, "息", "Nowlu", strict_artist=True)), 1)
+            finally:
+                store.db.close()
+
+        # Netflix Intro/Credits chapters map to OP/ED when explicit Opening/Ending chapters are absent,
+        # and explicit Opening/Ending override Intro/Credits when both exist.
+        nf_chapters = [
+            {"start_time": "0", "end_time": "94.5", "tags": {"title": "Intro"}},
+            {"start_time": "94.5", "end_time": "1344.45", "tags": {"title": "Scene 2"}},
+            {"start_time": "1344.45", "end_time": "1528.256", "tags": {"title": "Credits"}},
+        ]
+        self.assertEqual(chapter_windows(nf_chapters, 1528.256), {
+            "OP": (0.0, 94.5),
+            "ED": (1344.45, 1528.256),
+        })
+        mixed_chapters = [
+            {"start_time": "0", "end_time": "30", "tags": {"title": "Intro"}},
+            {"start_time": "30", "end_time": "120", "tags": {"title": "Opening"}},
+            {"start_time": "1320", "end_time": "1410", "tags": {"title": "Ending"}},
+            {"start_time": "1410", "end_time": "1440", "tags": {"title": "Credits"}},
+        ]
+        self.assertEqual(chapter_windows(mixed_chapters, 1440), {
+            "OP": (30.0, 120.0),
+            "ED": (1320.0, 1410.0),
+        })
+
 
 if __name__ == "__main__":
     unittest.main()

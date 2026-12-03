@@ -14,7 +14,7 @@ from .fingerprint import decode, encode, find_across, sample
 from .media import Media, identify, inspect, key, remote, search_ranges, sec, stremio_stream_id
 from .model_files import REVISION
 from .onnx_inference import find_onnx_model
-from .providers import Network, candidates, mal_id, skip_windows, themes, uta_net_song
+from .providers import Network, candidates, episode_in_ranges, mal_id, skip_windows, themes, uta_net_song
 from .singing import align_singing, compute_emissions_raw, emissions
 from .state import Problem, atomic_write, digest
 from .subtitles import render, shift_script
@@ -187,6 +187,10 @@ class Resolver:
             return matches[0]
         if len(matches) > 1:
             raise Problem(f"Several {slot} recordings matched; selection needs review.")
+        if len(songs) > 1 and self.episode:
+            ep_matched = [s for s in songs if episode_in_ranges(self.episode, s.get("episodes"))]
+            if len(ep_matched) == 1:
+                songs = ep_matched
         if len(songs) == 1 and slot in self.windows:
             a, b = self.windows[slot]
             return songs[0], a, b - a, None, "chapter" if slot in self.media.chapters else "AniSkip"
@@ -260,7 +264,8 @@ class Resolver:
                 if supplied:
                     lyrics = [supplied]
                 else:
-                    queries = candidates(self.net, song["query_title"], song["query_artist"], self.settings["providers"], self.notes)
+                    queries = candidates(self.net, song["query_title"], song["query_artist"], self.settings["providers"],
+                                         self.notes, alt_titles=song.get("alt_titles"))
                     lyrics = list(queries)[:8]
                     if song.get("uta_net_id"):
                         try:

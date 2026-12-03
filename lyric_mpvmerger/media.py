@@ -157,19 +157,32 @@ class Media:
 
 
 def chapter_windows(raw, duration):
-    result = {}
+    explicit = {}
+    fallback = {}
     for idx, chapter in enumerate(raw):
         title = chapter.get("title") or (chapter.get("tags") or {}).get("title", "")
         match = re.fullmatch(r"\s*(?:\d+\s*[-.:]\s*)?(op(?:ening)?|ed|ending|オープニング|エンディング)"
                              r"(?:\s*(?:\d+|theme|credits|テーマ))?(?:\s*[-:–]\s*.+)?\s*", title, re.I)
-        if not match:
-            continue
-        kind = "OP" if match[1].lower().startswith(("op", "オ")) else "ED"
+        target = explicit
+        if match:
+            kind = "OP" if match[1].lower().startswith(("op", "オ")) else "ED"
+        else:
+            fb_match = re.fullmatch(
+                r"\s*(?:\d+\s*[-.:]\s*)?(intro(?:duction)?|outro|(?:end\s+|closing\s+)?credits|closing)"
+                r"(?:\s*(?:\d+|theme))?(?:\s*[-:–]\s*.+)?\s*",
+                title, re.I,
+            )
+            if not fb_match:
+                continue
+            target = fallback
+            kind = "OP" if fb_match[1].lower().startswith("intro") else "ED"
         start = sec(chapter.get("time", chapter.get("start_time")))
         next_ch = raw[idx + 1] if idx + 1 < len(raw) else {}
         end = sec(chapter.get("end_time", next_ch.get("time", next_ch.get("start_time", duration))))
         if 8 <= end - start <= 240 and (not duration or end <= duration + 1):
-            result.setdefault(kind, (start, end))
+            target.setdefault(kind, (start, end))
+    result = dict(fallback)
+    result.update(explicit)
     return result
 
 
