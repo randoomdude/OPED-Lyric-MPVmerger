@@ -1,3 +1,3 @@
 """Lyric-MPVmerger, a local OP/ED subtitle engine for mpv."""
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
