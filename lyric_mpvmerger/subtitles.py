@@ -72,7 +72,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Lyrics,MS Gothic,40,&H00FFFFFF,&H00AAEDFF,&H00171116,&H90000000,0,0,0,0,100,100,0,0,1,2,1,8,24,24,30,1
 Style: Reading,MS Gothic,19,&H00FFFFFF,&H00FFFFFF,&H00171116,&H90000000,0,0,0,0,100,100,0,0,1,1.4,0,8,24,24,8,1
-Style: English,Segoe UI,38,&H00FFFFFF,&H00FFFFFF,&H00171116,&H90000000,0,1,0,0,100,100,0,0,1,2,1,2,36,36,26,1
+Style: English,Segoe UI,38,&H00FFFFFF,&H00FFFFFF,&H00171116,&H90000000,0,1,0,0,100,100,0,0,1,2,1,2,20,20,26,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -90,6 +90,33 @@ def reading(text):
 
 def width(text):
     return sum(0 if unicodedata.combining(c) else 1 if unicodedata.east_asian_width(c) in "WF" else .5 for c in text)
+
+
+def english_width(text):
+    """Estimate proportional Segoe UI Italic line width in em units."""
+    total = 0.0
+    for c in text:
+        if unicodedata.combining(c):
+            continue
+        if unicodedata.east_asian_width(c) in "WF":
+            total += 1.0
+        elif c == " ":
+            total += 0.26
+        elif c in "ilI|.,:;!'`":
+            total += 0.24
+        elif c in "jftr()[]/\\-\"":
+            total += 0.33
+        elif c in "mw":
+            total += 0.74
+        elif c in "MW":
+            total += 0.82
+        elif c in "ceszvkxy":
+            total += 0.45
+        elif "A" <= c <= "Z":
+            total += 0.58
+        else:
+            total += 0.49
+    return total
 
 
 def _clean_ruby_display(text):
@@ -154,7 +181,7 @@ def render(cues, settings):
         if show_en:
             eng = cue.get("english") or (display if not show_jp and not re.search(r"[ぁ-ゖァ-ヺ一-龯々]", display) else "")
             if eng:
-                esize = min(int(settings.get("english_font_size", 38)), int(1220 / max(1, width(eng))))
+                esize = min(int(settings.get("english_font_size", 38)), int(1240 / max(1.0, english_width(eng))))
                 en_top_y = top_y + jp_size + 12
                 pos = r"{\an8\pos(640,%d)\fs%d}" % (en_top_y, esize) if settings.get("english_position") == "top" else r"{\an2\pos(640,694)\fs%d}" % esize
                 rows.append(f"Dialogue: 0,{a},{b},English,,0,0,0,," + pos + plain(eng) + "\n")

@@ -91,6 +91,22 @@ def split_title_variants(raw_title):
     return outer or cleaned, alts
 
 
+def split_artist_variants(raw_artist):
+    cleaned = re.sub(r"\s+", " ", str(raw_artist or "")).strip()
+    if not cleaned:
+        return "", []
+    alts = []
+    for inner in re.findall(r"\(([^()]+)\)", cleaned):
+        item = inner.strip()
+        if not item or re.match(r"^(?:cv\s*[:.]|feat\.?|ft\.?|eps?\.?\s*[\d,-]+)", item, re.I):
+            continue
+        if item not in alts:
+            alts.append(item)
+    primary = re.sub(r"\s*\([^()]+\)", "", cleaned).strip() or cleaned
+    alts = [a for a in alts if key(a) != key(primary)]
+    return primary, alts
+
+
 def parse_episode_ranges(text):
     if not text:
         return []
@@ -147,6 +163,7 @@ def parse_mal_themes_html(page_html):
             artist = html_lib.unescape(re.sub(r"<[^>]+>", "", artist_m.group(1)))
             artist = re.sub(r"^\s*by\s+", "", artist, flags=re.I)
             artist = re.sub(r"\s+", " ", artist).strip()
+            artist, alt_artists = split_artist_variants(artist)
             ep_m = re.search(r'<span[^>]+class="[^"]*theme-song-episode[^"]*"[^>]*>(.*?)</span>', tr, re.S | re.I)
             ep_text = html_lib.unescape(re.sub(r"<[^>]+>", "", ep_m.group(1))) if ep_m else ""
 
@@ -172,6 +189,8 @@ def parse_mal_themes_html(page_html):
             }
             if alt_titles:
                 song["alt_titles"] = alt_titles
+            if alt_artists:
+                song["alt_artists"] = alt_artists
             ep_ranges = parse_episode_ranges(ep_text)
             if ep_ranges:
                 song["episodes"] = ep_ranges
@@ -333,6 +352,44 @@ def lrclib(net, title, artist, strict_artist=True):
     return out
 
 
+_JP_RE = re.compile(r"[ぁ-ゖァ-ヺ一-龯々]")
+_NOISE_TRACK_RE = re.compile(r"(?:カラオケ|カバー|オルゴール|\bcover\b|\binstrumental\b|\boff\s*vocal\b)", re.I)
+
+
+def mal_song_aliases(net, mal, slot, title, artist):
+    """Lazily fetch Japanese title/artist aliases from MyAnimeList for a song."""
+    if not mal or not getattr(net, "online", False):
+        return [], []
+    rows = mal_themes(net, mal)
+    if slot:
+        slot_rows = [r for r in rows if r.get("slot") == slot]
+    else:
+        slot_rows = list(rows)
+    if not slot_rows:
+        return [], []
+    title_k = key(title)
+    artist_k = key(artist)
+    matched = []
+    for row in slot_rows:
+        row_titles = [row.get("title", ""), *(row.get("alt_titles") or [])]
+        row_artists = [row.get("artist", ""), *(row.get("alt_artists") or [])]
+        if title_k and any(key(t) == title_k for t in row_titles if t):
+            matched.append(row)
+        elif artist_k and any(key(a) == artist_k for a in row_artists if a):
+            matched.append(row)
+    if not matched and len(slot_rows) == 1:
+        matched = slot_rows
+    extra_titles, extra_artists = [], []
+    for row in matched:
+        for t in [row.get("title", ""), *(row.get("alt_titles") or [])]:
+            if t and all(key(t) != key(x) for x in [title, *extra_titles]):
+                extra_titles.append(t)
+        for a in [row.get("artist", ""), *(row.get("alt_artists") or [])]:
+            if a and all(key(a) != key(x) for x in [artist, *extra_artists]):
+                extra_artists.append(a)
+    return extra_titles, extra_artists
+
+
 def jp_aliases(net, title, artist):
     """Look up canonical Japanese track/artist names via iTunes JP for romaji AniSongDB metadata."""
     term = f"{title} {artist}".strip()
@@ -347,10 +404,11 @@ def jp_aliases(net, title, artist):
     for row in (data.get("results") or []) if isinstance(data, dict) else []:
         t = str(row.get("trackName") or "").strip()
         a = str(row.get("artistName") or "").strip()
-        if not t:
+        if not t or _NOISE_TRACK_RE.search(t):
             continue
         tk = key(t)
-        if title_k and tk != title_k and not tk.startswith(title_k) and not title_k.startswith(tk):
+        is_jp = bool(_JP_RE.search(t))
+        if not is_jp and title_k and tk != title_k and not tk.startswith(title_k) and not title_k.startswith(tk):
             continue
         pair = (t, a)
         if pair not in seen and (t != title or a != artist):
@@ -359,12 +417,9 @@ def jp_aliases(net, title, artist):
     return out[:4]
 
 
-def uta_net_search(net, title, artist):
-    """Search Uta-Net by song title and return matching song IDs."""
-    if not title or not net.online:
-        return []
-    url = "https://www.uta-net.com/search/?" + urlencode({"Keyword": title, "Aselect": 2, "Bselect": 1})
-    ck = "uta-net-search:" + digest(url.encode())
+def _uta_net_query(net, keyword, bselect):
+    url = "https://www.uta-net.com/search/?" + urlencode({"Keyword": keyword, "Aselect": 2, "Bselect": bselect})
+    ck = "uta-net-search-v2:" + digest(url.encode())
     saved = net.store.get(ck)
     if isinstance(saved, list):
         return saved
@@ -381,28 +436,56 @@ def uta_net_search(net, title, artist):
     except requests.RequestException:
         return []
     tbody = re.search(r"<tbody[^>]*>(.*?)</tbody>", html, re.S)
-    if not tbody:
-        net.store.put(ck, [], 3600)
+    rows = []
+    if tbody:
+        for sid, stitle, sartist in re.findall(
+            r'href="/song/(\d+)/"[^>]*>.*?<span[^>]*>([^<]+)</span>.*?href="/artist/\d+/"[^>]*>([^<]+)</a>',
+            tbody.group(1), re.S,
+        ):
+            rows.append((int(sid), stitle.strip(), sartist.strip()))
+    net.store.put(ck, rows, 7 * 86400 if rows else 3600)
+    return rows
+
+
+def uta_net_search(net, title, artist, alt_artists=None):
+    """Search Uta-Net by song title (with symbol-stripped fallback) and return ranked song IDs."""
+    if not title or not getattr(net, "online", False):
         return []
-    title_k = key(title)
-    artist_k = key(artist)
+    keywords = [title]
+    stripped = re.sub(r"[♡♥☆★♪♫!！?？。、・〜～]", "", title).strip()
+    if stripped and stripped != title:
+        keywords.append(stripped)
+    artist_keys = {key(a) for a in [artist, *(alt_artists or [])] if a}
     hits = []
-    for sid, stitle, sartist in re.findall(
-        r'href="/song/(\d+)/"[^>]*>.*?<span[^>]*>([^<]+)</span>.*?href="/artist/\d+/"[^>]*>([^<]+)</a>',
-        tbody.group(1), re.S,
-    ):
-        tk = key(stitle)
-        if tk != title_k and not tk.startswith(title_k):
+    seen_ids = set()
+    for kw in keywords:
+        title_k = key(kw)
+        if not title_k:
             continue
-        rank = (2 if tk == title_k else 1) + (2 if artist_k and key(sartist) == artist_k else 0) + (1 if "tv" in stitle.lower() else 0)
-        hits.append((rank, int(sid), stitle.strip(), sartist.strip()))
+        bselects = [3, 1] if len(title_k) <= 2 else [1, 3]
+        for bselect in bselects:
+            rows = _uta_net_query(net, kw, bselect)
+            for sid, stitle, sartist in rows:
+                if sid in seen_ids:
+                    continue
+                tk = key(stitle)
+                exact_title = tk == title_k
+                prefix_title = len(title_k) >= 2 and tk.startswith(title_k)
+                if not exact_title and not prefix_title:
+                    continue
+                exact_artist = bool(artist_keys and key(sartist) in artist_keys)
+                rank = (3 if exact_title else 1) + (4 if exact_artist else 0) + (1 if "tv" in stitle.lower() else 0)
+                seen_ids.add(sid)
+                hits.append((rank, sid, stitle, sartist))
+            if hits:
+                break
+        if hits:
+            break
     hits.sort(reverse=True)
-    ids = [h[1] for h in hits[:3]]
-    net.store.put(ck, ids, 7 * 86400 if ids else 3600)
-    return ids
+    return [h[1] for h in hits[:3]]
 
 
-def candidates(net, title, artist, providers, notes, alt_titles=None):
+def candidates(net, title, artist, providers, notes, alt_titles=None, alt_artists=None, mal_id=None, slot=None):
     seen = set()
     def emit(rows):
         for row in rows:
@@ -420,6 +503,8 @@ def candidates(net, title, artist, providers, notes, alt_titles=None):
         if alt and all(key(alt) != key(existing) for existing in search_titles):
             search_titles.append(alt)
 
+    search_artists = [a for a in [artist, *(alt_artists or [])] if a]
+
     found = 0
     for q_title in search_titles:
         for provider in providers:
@@ -434,10 +519,29 @@ def candidates(net, title, artist, providers, notes, alt_titles=None):
         if found:
             break
 
-    # Fallback 1: If strict artist lookup missed (e.g. romaji AniSongDB artist vs Japanese tags),
-    # try Japanese title/artist aliases via iTunes JP and title-only Japanese LRCLIB lookup.
+    # Fallback 1: Pull Japanese title/artist aliases from MyAnimeList (when mal_id is known)
+    # and iTunes JP, then retry LRCLIB / providers before falling back to Uta-Net.
     if not found:
+        mal_titles, mal_artists = mal_song_aliases(net, mal_id, slot, title, artist)
+        for mt in mal_titles:
+            if all(key(mt) != key(existing) for existing in search_titles):
+                search_titles.append(mt)
+        for ma in mal_artists:
+            if all(key(ma) != key(existing) for existing in search_artists):
+                search_artists.append(ma)
+
+        alias_pairs = []
+        for mt in mal_titles:
+            for ma in (mal_artists or [artist]):
+                alias_pairs.append((mt, ma))
         for alt_title, alt_artist in jp_aliases(net, title, artist):
+            alias_pairs.append((alt_title, alt_artist))
+            if all(key(alt_title) != key(existing) for existing in search_titles):
+                search_titles.append(alt_title)
+            if alt_artist and all(key(alt_artist) != key(existing) for existing in search_artists):
+                search_artists.append(alt_artist)
+
+        for alt_title, alt_artist in alias_pairs:
             for provider in providers:
                 try:
                     results = {"liriqo": liriqo, "lrclib": lrclib}[provider](net, alt_title, alt_artist)
@@ -448,7 +552,7 @@ def candidates(net, title, artist, providers, notes, alt_titles=None):
                     yield row
             if found:
                 break
-        if "lrclib" in providers:
+        if not found and "lrclib" in providers:
             for q_title in search_titles:
                 try:
                     for row in emit(lrclib(net, q_title, artist, strict_artist=False)):
@@ -459,10 +563,11 @@ def candidates(net, title, artist, providers, notes, alt_titles=None):
                 if found:
                     break
 
-    # Fallback 2: Automatic Uta-Net search when primary lyric APIs have no match.
+    # Fallback 2: Automatic Uta-Net search (prioritizing Japanese-script titles first).
     if not found:
-        for q_title in search_titles:
-            for sid in uta_net_search(net, q_title, artist):
+        ordered_titles = sorted(search_titles, key=lambda t: (0 if _JP_RE.search(t) else 1))
+        for q_title in ordered_titles:
+            for sid in uta_net_search(net, q_title, artist, alt_artists=search_artists):
                 try:
                     for row in emit([uta_net_song(net, sid, q_title, artist)]):
                         found += 1

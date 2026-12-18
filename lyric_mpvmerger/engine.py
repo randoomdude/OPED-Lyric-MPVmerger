@@ -95,6 +95,7 @@ class Resolver:
         self.notes = []
         self.report = {}
         self.catalog = None
+        self.mal_id = None
         self.windows = dict(self.media.chapters)
         self.placements = {}
         self.retry_stream = False
@@ -107,6 +108,9 @@ class Resolver:
             ranges = [(lo, min(self.media.duration or b + 6, b + 6) - lo)]
         elif remote(self.media.path) and len(ranges) > 1:
             ranges = [ranges[0] if slot == "OP" else ranges[-1]]
+        return self._sample_ranges(ranges)
+
+    def _sample_ranges(self, ranges):
         result = []
         for start, length in ranges:
             block = (start, length)
@@ -149,7 +153,8 @@ class Resolver:
         mal = self.hint.get("mal_id") or override.get("mal_id") or mal_id(self.net, self.series)
         if not mal:
             raise Problem("Series identity is ambiguous or unavailable. Supply --mal-id or a series alias in config.json.")
-        self.catalog = themes(self.net, int(mal))
+        self.mal_id = int(mal)
+        self.catalog = themes(self.net, self.mal_id)
         for song in self.catalog:
             alias = override.get("songs", {}).get(song["title"], {})
             song["query_title"] = alias.get("title", song["title"])
@@ -165,6 +170,7 @@ class Resolver:
 
     def placement(self, slot, songs):
         matches = []
+        references = []
         sections = None
         for song in songs:
             if not song["audio"]:
@@ -177,12 +183,27 @@ class Resolver:
                     break
             try:
                 ref, length = self.reference(song["audio"])
+                references.append((song, ref, length))
                 hit = find_across(ref, sections)
             except Problem as exc:
                 self.notes.append(str(exc))
                 continue
             if hit:
                 matches.append((song, hit[0], length, hit[1], "audio fingerprint"))
+        # Some releases label the last scene as Credits even when the ED plays
+        # before a long epilogue. Widen only after the cheap stream probe misses.
+        if (not matches and references and slot == "ED" and remote(self.media.path)
+                and self.media.seekable and self.media.duration and not self.retry_stream):
+            length = min(self.media.duration, 480)
+            try:
+                tail = self._sample_ranges([(self.media.duration - length, length)])
+            except Problem as exc:
+                self.notes.append(str(exc))
+            else:
+                for song, ref, song_length in references:
+                    hit = find_across(ref, tail)
+                    if hit:
+                        matches.append((song, hit[0], song_length, hit[1], "audio fingerprint"))
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:
@@ -264,8 +285,17 @@ class Resolver:
                 if supplied:
                     lyrics = [supplied]
                 else:
-                    queries = candidates(self.net, song["query_title"], song["query_artist"], self.settings["providers"],
-                                         self.notes, alt_titles=song.get("alt_titles"))
+                    queries = candidates(
+                        self.net,
+                        song["query_title"],
+                        song["query_artist"],
+                        self.settings["providers"],
+                        self.notes,
+                        alt_titles=song.get("alt_titles"),
+                        alt_artists=song.get("alt_artists"),
+                        mal_id=self.mal_id,
+                        slot=slot,
+                    )
                     lyrics = list(queries)[:8]
                     if song.get("uta_net_id"):
                         try:
@@ -332,18 +362,44 @@ class Resolver:
             aligned = {"cues": cues, "report": report}
             if cacheable:
                 self.store.put(ck, aligned, 30 * 86400)
-        cues = [dict(c) for c in aligned["cues"]]
-        report = dict(aligned["report"], matches=[dict(m) for m in aligned["report"]["matches"]])
-        translate_cues(cues, self.settings, self.store, self.notes)
-        for match, cue in zip(report["matches"], cues):
+        self.report[slot] = aligned["report"]
+        return {"slot": slot, "cues": aligned["cues"], "title": label, "origin": "automatic draft",
+                "start": round(start, 3), "end": round(start + length, 3), "score": score,
+                "matched_lines": aligned["report"]["matched_events"]}
+
+    def _render_track(self, draft):
+        slot = draft["slot"]
+        cues = draft["cues"]
+        for match, cue in zip(self.report[slot]["matches"], cues):
             if cue.get("english"):
                 match["english"] = cue["english"]
-        self.report[slot] = report
-        rendered = render(cues, self.settings)
-        script, count = shift_script(rendered, start)
-        return {"slot": slot, "path": self.store.write_ass(script), "title": label, "origin": "automatic draft",
-                "start": round(start, 3), "end": round(start + length, 3), "score": score, "events": count,
-                "matched_lines": report["matched_events"]}
+        script, count = shift_script(render(cues, self.settings), draft["start"])
+        track = {k: v for k, v in draft.items() if k != "cues"}
+        return {**track, "path": self.store.write_ass(script), "events": count}
+
+    def _refinement_key(self, slot, token):
+        identity = [self.hint["path"], self.hint.get("session"), slot, token]
+        return "refine-v1:" + digest(json.dumps(identity).encode())
+
+    def _defer(self, draft):
+        # A second player request can reuse the exact aligned cues even for an
+        # uncacheable stream. Never re-probe the audio or overwrite a playing ASS.
+        slot = draft["slot"]
+        token = uuid.uuid4().hex
+        self.store.put(self._refinement_key(slot, token), {
+            "draft": draft, "report": self.report[slot], "placement": self.placements[slot],
+            "notes": self.notes,
+        }, 3600)
+        return token
+
+    def _resume(self, slot, token):
+        saved = self.store.get(self._refinement_key(slot, token))
+        if not saved:
+            raise Problem("Translation preview expired or belongs to a different episode.")
+        self.report[slot] = saved["report"]
+        self.placements[slot] = saved["placement"]
+        self.notes.extend(saved["notes"])
+        return saved["draft"]
 
     def _safe_warmup(self):
         try:
@@ -357,7 +413,9 @@ class Resolver:
         if not self.settings.get("japanese", True) and not self.settings.get("english", True):
             self.notes.append("Lyrics display is disabled (japanese and english are both false).")
             slots = []
-        if slots and self.settings.get("alignment") == "auto" and self.settings.get("preload_model", True):
+        token = self.hint.get("refinement")
+        progressive = self.hint.get("progressive") and len(slots) == 1 and not token
+        if slots and not token and self.settings.get("alignment") == "auto" and self.settings.get("preload_model", True):
             if find_onnx_model(self.store.folder, self.settings) is not None:
                 import threading
                 threading.Thread(
@@ -365,19 +423,44 @@ class Resolver:
                     name="lyric-mpvmerger-bg-warmup",
                     daemon=True,
                 ).start()
+        drafts = []
+        refinement = None
         for slot in slots:
             try:
-                track = self.resolve_slot(slot)
-                tracks.append(track)
-                if track["slot"] == "OP/ED":
+                draft = self._resume(slot, token) if token else self.resolve_slot(slot)
+                if "cues" in draft and not token:
+                    cues = draft["cues"]
+                    pending = translate_cues(cues, self.settings, self.store, self.notes, stage="cached")
+                    translate_cues(cues, self.settings, self.store, self.notes, stage="google")
+                    if progressive and pending:
+                        refinement = self._defer(draft)
+                drafts.append(draft)
+                if draft["slot"] == "OP/ED":
                     break
             except Problem as exc:
                 self.notes.append(f"{slot}: {exc}")
                 self.report.setdefault(slot, {"status": "needs review", "reason": str(exc), "matched_events": 0})
+        # Finish both Google passes before any model work, including furigana.
+        for draft in drafts:
+            if "cues" not in draft:
+                tracks.append(draft)
+                continue
+            if not progressive:
+                translate_cues(draft["cues"], self.settings, self.store, self.notes, stage="llm")
+            try:
+                tracks.append(self._render_track(draft))
+            except Problem as exc:
+                # English-only playback may have nothing to show until Qwen succeeds.
+                if not refinement:
+                    self.notes.append(f"{draft['slot']}: {exc}")
         result = {"status": "ready" if tracks else "no_match", "series": self.series, "episode": self.episode,
                   "tracks": tracks, "placements": self.placements, "notes": list(dict.fromkeys(self.notes)),
                   "retry_when_buffered": self.retry_stream and len(tracks) < len(slots),
                   "osd_notifications": self.settings.get("osd_notifications", True)}
+        if refinement:
+            result["refinement"] = refinement
+            if not tracks:
+                result["status"] = "translating"
         data = json.dumps({**result, "alignment": self.report}, ensure_ascii=False, indent=2).encode("utf-8")
         path = self.store.folder / "reports" / (digest(data) + ".json")
         if not path.exists():

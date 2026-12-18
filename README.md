@@ -61,10 +61,30 @@ Lyrics attach to mpv's `secondary-sid` slot so existing dialogue and signs stay 
 | `mpv` / `ffmpeg` / `ffprobe` / `python` | `""` | Optional explicit executable paths if not on `PATH`. |
 | `series` | `{...}` | Optional per-series `mal_id` and `uta_net_id` song overrides. |
 
+## Translation during playback
+
+To use LM Studio, load a model, start the local API server, and edit these values in `config.json`. Use the model identifier exposed by your server.
+
+```json
+{
+  "translator": "lmstudio",
+  "translator_url": "http://127.0.0.1:1234/v1/chat/completions",
+  "translator_model": "your-loaded-model-id",
+  "translator_api_key": ""
+}
+```
+
+For another OpenAI-compatible provider, set `translator` to `llm` and use its full chat completions URL, model ID, and API key if required. Keep your API key in your local configuration.
+
+The bundled mpv script shows cached or Google-translated lyrics first, then requests model refinements after looking for both themes. If the model request fails, the preview remains available and a later retry can still request the refinement. Press **Ctrl+Alt+R** to retry after changing settings. With `"online": false`, loopback models can still translate available lyrics, while online lyric lookup and Google Translate are disabled.
+
+Player integrations can set `progressive: true` on single-slot `resolve` requests and show the tracks as they arrive. When the response includes a `refinement` token, repeat the same request with that token in the `refinement` field after both preview requests finish. Tokens expire after one hour and are scoped to the source, session, and slot. A returned ASS file with a different path replaces the previous track for that slot. CLI exports wait for translation to finish.
+
 ## How it works
 
 - **Theme detection:** Identifies the series from filenames, loopback stream headers (`Content-Disposition` / Stremio `stats.json`), or manual overrides; looks up OP/ED metadata and compares audio fingerprints against the episode, with labeled chapter and [AniSkip](https://github.com/aniskip/aniskip-api) support.
-- **Lyric sources:** Fetches lyrics from [LiriQo](https://github.com/AlFarrizi-Studio/LiriQo), [LRCLIB](https://lrclib.net/docs), or configured Uta-Net song IDs.
+- **Early endings:** If a seekable stream’s initial ED fingerprint search misses, the resolver can scan up to the final eight minutes before falling back to chapter timing. This helps when the labeled Credits chapter comes after the song.
+- **Lyric sources:** Searches [LiriQo](https://github.com/AlFarrizi-Studio/LiriQo), [LRCLIB](https://lrclib.net/docs), and Uta-Net using alternate titles and artist credits where available. A configured Uta-Net song ID can point directly to an entry.
 - **Acoustic alignment & furigana:** Uses embedded Japanese captions, the local [Japanese karaoke forced-alignment model](https://huggingface.co/NextFire/mms-300m-ForcedAligner-karaoke-ja-Latn) (via native ONNX Runtime DirectML GPU/CPU daemon or legacy PyTorch worker), or locally cached Whisper weights. Furigana combines morphological analysis (`fugashi` + `unidic-lite` with okurigana stripping), preserved explicit `<ruby>`/`漢字(かな)` annotations, Wav2Vec2 CTC acoustic reading disambiguation (e.g., `明日` `あした` vs `あす`, `行く` `いく` vs `ゆく`), and optional LLM gikun refinement when `translator` is set to `lmstudio`/`llm`.
 - **Persistent inference daemon:** A shared loopback daemon keeps ONNX model weights resident across OP/ED lookups, episode changes, and multiple mpv windows without duplicating VRAM, then unloads cleanly when idle.
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urlsplit
+
 import requests
 
 from .readings import HIRA_ONLY_RE, KANJI_RE, kata_to_hira, prepare_display
@@ -41,7 +43,7 @@ def _google_translate_batch(lines: list[str], timeout: float = 12) -> list[str]:
             if isinstance(data, str) and len(lines) == 1:
                 return [data.strip()]
             if isinstance(data, list) and len(data) == len(lines):
-                return [(item[0] if isinstance(item, list) and item else str(item)).strip() for item in data]
+                return [_translation_text(item[0] if isinstance(item, list) and item else item) for item in data]
     except (requests.RequestException, ValueError, TypeError):
         pass
     # Fallback: single newline-joined request to translate.googleapis.com.
@@ -62,7 +64,7 @@ def _google_translate_batch(lines: list[str], timeout: float = 12) -> list[str]:
     return parts
 
 
-def _llm_translate_batch(lines: list[str], settings: dict, timeout: float = 45) -> list[str]:
+def _llm_translate_batch(lines: list[str], settings: dict, timeout: float = 180) -> list[str]:
     url = settings.get("translator_url") or ("http://127.0.0.1:1234/v1/chat/completions" if settings.get("translator") == "lmstudio" else "")
     if not url:
         raise Problem("Set translator_url in config.json for LLM lyric translation.")
@@ -87,53 +89,87 @@ def _llm_translate_batch(lines: list[str], settings: dict, timeout: float = 45) 
     if not r.ok:
         raise Problem(f"LLM translator returned HTTP {r.status_code}.")
     content = r.json()["choices"][0]["message"]["content"].strip()
-    m = re.search(r"\[.*\]", content, re.S)
+    m = re.search(r"\[.*\]", content.rsplit("</think>", 1)[-1], re.S)
     if not m:
         raise Problem("LLM translator did not return a JSON array.")
     parsed = json.loads(m.group(0))
-    if not isinstance(parsed, list) or len(parsed) != len(lines) or not all(isinstance(x, str) for x in parsed):
+    if not isinstance(parsed, list) or len(parsed) != len(lines):
         raise Problem("LLM translator returned a mismatched number of lines.")
-    return [x.strip() for x in parsed]
+    return [_translation_text(item) for item in parsed]
+
+
+LLM_MODES = ("llm", "lmstudio")
+TRANSLATION_ERRORS = (Problem, requests.RequestException, OSError, IndexError, KeyError, ValueError, TypeError, AttributeError)
+
+
+def _translation_text(value) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _valid_translation(original: str, value) -> str:
+    english = _translation_text(value)
+    if english.casefold() in {original.strip().casefold(), clean_for_translation(original).casefold()}:
+        return ""
+    return english
+
+
+def _llm_available(settings: dict) -> bool:
+    mode = settings.get("translator", "google")
+    if mode not in LLM_MODES:
+        return False
+    if settings.get("online", True):
+        return True
+    url = settings.get("translator_url") or ("http://127.0.0.1:1234" if mode == "lmstudio" else "")
+    try:
+        parsed = urlsplit(url)
+        return parsed.scheme in ("http", "https") and parsed.hostname in ("localhost", "127.0.0.1", "::1")
+    except ValueError:
+        return False
+
+
+def _cache_key(version: str, *parts) -> str:
+    return version + ":" + digest(json.dumps(parts, ensure_ascii=False).encode())
+
+
+def _legacy_translations(store, mode: str, model: str, lines: list[str]) -> dict:
+    cached = store.get(_cache_key("trans-v1", mode, model, lines))
+    return cached if isinstance(cached, dict) else {}
+
+
+def _line_cache_key(mode: str, settings: dict, original: str) -> str:
+    model = (settings.get("translator_model") or "") if mode in LLM_MODES else ""
+    url = (settings.get("translator_url") or "") if mode in LLM_MODES else ""
+    return _cache_key("trans-v2", mode, model, url, original)
+
+
+def _request_translations(lines: list[str], mode: str, settings: dict, store, notes) -> dict[str, str]:
+    if not lines:
+        return {}
+    cleaned = [clean_for_translation(line) for line in lines]
+    try:
+        translated = _google_translate_batch(cleaned) if mode == "google" else _llm_translate_batch(cleaned, settings)
+    except TRANSLATION_ERRORS as exc:
+        if notes is not None:
+            provider = "Google" if mode == "google" else "LLM"
+            notes.append(f"{provider} translation unavailable ({exc}).")
+        return {}
+    if len(translated) != len(lines):
+        return {}
+    mapping = {}
+    for original, value in zip(lines, translated):
+        if english := _valid_translation(original, value):
+            mapping[original] = english
+            store.put(_line_cache_key(mode, settings, original), english, 90 * 86400)
+    return mapping
 
 
 def translate_lines(raw_lines: list[str], settings: dict, store, notes: list[str] | None = None) -> dict[str, str]:
-    """Return a mapping of original Japanese lyric text -> English translation (cached in SQLite)."""
-    unique = list(dict.fromkeys(t for t in raw_lines if has_japanese(t)))
-    if not unique:
-        return {}
-    mode = settings.get("translator", "google")
-    model = settings.get("translator_model", "") if mode in ("llm", "lmstudio") else ""
-    ck = "trans-v1:" + digest(json.dumps([mode, model, unique], ensure_ascii=False).encode())
-    cached = store.get(ck)
-    if isinstance(cached, dict):
-        return cached
-    # Allow local LM Studio even in offline mode; block external HTTP calls when offline.
-    is_local_llm = mode == "lmstudio" or (mode == "llm" and str(settings.get("translator_url", "")).startswith(("http://127.0.0.1", "http://localhost")))
-    if not settings.get("online", True) and not is_local_llm:
-        return {}
-    cleaned = [clean_for_translation(t) for t in unique]
-    translated = None
-    if mode in ("llm", "lmstudio"):
-        try:
-            translated = _llm_translate_batch(cleaned, settings)
-        except (Problem, requests.RequestException, OSError, KeyError, ValueError, TypeError) as exc:
-            if notes is not None:
-                notes.append(f"LLM translation unavailable ({exc}); falling back to Google Translate.")
-            if settings.get("online", True):
-                mode = "google"
-    if translated is None and mode == "google" and settings.get("online", True):
-        try:
-            translated = _google_translate_batch(cleaned)
-        except (Problem, requests.RequestException, OSError, KeyError, ValueError, TypeError) as exc:
-            if notes is not None:
-                notes.append(f"English translation unavailable ({exc}).")
-            return {}
-    if not translated or len(translated) != len(unique):
-        return {}
-    mapping = {orig: eng for orig, eng in zip(unique, translated) if eng and eng.strip().casefold() != orig.strip().casefold()}
-    if mapping:
-        store.put(ck, mapping, 90 * 86400)
-    return mapping
+    """Return a mapping of original Japanese lyric text to English."""
+    cues = [{"line": {"text": text}} for text in raw_lines]
+    settings = {**settings, "english": True}
+    for stage in ("cached", "google", "llm"):
+        _translate_english(cues, settings, store, notes, stage)
+    return {cue["line"]["text"]: cue["english"] for cue in cues if cue.get("english")}
 
 
 def _llm_readings_batch(lines: list[str], settings: dict, timeout: float = 45) -> list[dict[str, str]]:
@@ -164,7 +200,7 @@ def _llm_readings_batch(lines: list[str], settings: dict, timeout: float = 45) -
     if not r.ok:
         raise Problem(f"LLM reading helper returned HTTP {r.status_code}.")
     content = r.json()["choices"][0]["message"]["content"].strip()
-    m = re.search(r"\[.*\]", content, re.S)
+    m = re.search(r"\[.*\]", content.rsplit("</think>", 1)[-1], re.S)
     if not m:
         raise Problem("LLM reading helper did not return a JSON array.")
     parsed = json.loads(m.group(0))
@@ -179,30 +215,30 @@ def _llm_readings_batch(lines: list[str], settings: dict, timeout: float = 45) -
     return out
 
 
-def refine_readings_llm(cues: list[dict], settings: dict, store, notes: list[str] | None = None) -> None:
-    """Optionally refine poetic/gikun readings using the user's configured LLM translator (cached)."""
+def refine_readings_llm(cues: list[dict], settings: dict, store, notes: list[str] | None = None,
+                        *, cache_only=False) -> bool:
+    """Apply cached readings and signal a deferred request when cache_only is set."""
     mode = settings.get("translator", "google")
-    if mode not in ("llm", "lmstudio") or not settings.get("furigana", True):
-        return
-    is_local_llm = mode == "lmstudio" or (mode == "llm" and str(settings.get("translator_url", "")).startswith(("http://127.0.0.1", "http://localhost")))
-    if not settings.get("online", True) and not is_local_llm:
-        return
+    if not settings.get("japanese", True) or not settings.get("furigana", True) or not _llm_available(settings):
+        return False
     unique = list(dict.fromkeys(
         prepare_display(c["line"]["text"], c["line"].get("ruby"))[0]
         for c in cues if KANJI_RE.search(c["line"]["text"])
     ))
     if not unique:
-        return
+        return False
     model = settings.get("translator_model", "")
     ck = "llm-ruby-v1:" + digest(json.dumps([mode, model, unique], ensure_ascii=False).encode())
     mapping = store.get(ck)
     if not isinstance(mapping, dict):
+        if cache_only:
+            return True
         try:
             raw_list = _llm_readings_batch(unique, settings)
-        except (Problem, requests.RequestException, OSError, KeyError, ValueError, TypeError) as exc:
+        except TRANSLATION_ERRORS as exc:
             if notes is not None:
                 notes.append(f"LLM furigana refinement skipped ({exc}).")
-            return
+            return False
         mapping = {}
         for line_text, overrides_map in zip(unique, raw_list):
             cleaned_map = {}
@@ -237,14 +273,83 @@ def refine_readings_llm(cues: list[dict], settings: dict, store, notes: list[str
                 added = True
         if added:
             cue["reading_overrides"] = existing
+    return False
 
 
-def translate_cues(cues: list[dict], settings: dict, store, notes: list[str] | None = None) -> None:
-    refine_readings_llm(cues, settings, store, notes)
-    if not settings.get("english", True):
-        return
-    mapping = translate_lines([c["line"]["text"] for c in cues], settings, store, notes)
+def _translate_english(cues: list[dict], settings: dict, store, notes, stage: str) -> bool:
+    mode = settings.get("translator", "google")
+    if not settings.get("english", True) or mode not in ("google", *LLM_MODES):
+        return False
+    lines = list(dict.fromkeys(cue["line"]["text"] for cue in cues if has_japanese(cue["line"]["text"])))
+    if not lines:
+        return False
+
+    llm = {}
+    if mode in LLM_MODES and stage in ("cached", "llm"):
+        for line in lines:
+            if english := _valid_translation(line, store.get(_line_cache_key(mode, settings, line))):
+                llm[line] = english
+
+    if stage == "llm":
+        if mode not in LLM_MODES:
+            return False
+        if _llm_available(settings):
+            missing = [line for line in lines if line not in llm]
+            updated = _request_translations(missing, mode, settings, store, notes)
+            llm.update(updated)
+            if updated:
+                # Keep the previous song usable after a model change or cache expiry.
+                previous = {c["line"]["text"]: c["english"] for c in cues if c.get("english")}
+                store.put(_cache_key("trans-last", lines), {**previous, **llm}, 365 * 86400)
+        mapping = llm
+    else:
+        google = _legacy_translations(store, "google", "", lines).copy()
+        for line in lines:
+            if english := _valid_translation(line, store.get(_line_cache_key("google", settings, line))):
+                google[line] = english
+        if stage == "google":
+            google.update({
+                cue["line"]["text"]: cue["english"]
+                for cue in cues if _valid_translation(cue["line"]["text"], cue.get("english"))
+            })
+            missing = [line for line in lines if not _valid_translation(line, google.get(line))]
+            if settings.get("online", True):
+                google.update(_request_translations(missing, "google", settings, store, notes))
+            mapping = google
+        else:
+            # The old LLM cache may contain Google fallback. Keep it visible while retrying the LLM.
+            legacy = {}
+            if mode in LLM_MODES:
+                model = settings.get("translator_model", "")
+                legacy = _legacy_translations(store, mode, model, lines).copy()
+                legacy.update(store.get(_cache_key("trans-last", lines)) or {})
+            mapping = {line: value for line, value in google.items() if _valid_translation(line, value)}
+            mapping.update({line: value for line, value in legacy.items() if _valid_translation(line, value)})
+            mapping.update(llm)
+
     for cue in cues:
-        eng = mapping.get(cue["line"]["text"])
-        if eng:
-            cue["english"] = eng
+        original = cue["line"]["text"]
+        if stage == "google" and _valid_translation(original, cue.get("english")):
+            continue
+        if english := _valid_translation(original, mapping.get(original)):
+            cue["english"] = english
+    return stage == "cached" and _llm_available(settings) and len(llm) < len(lines)
+
+
+def translate_cues(
+    cues: list[dict], settings: dict, store, notes: list[str] | None = None, *, stage: str = "all"
+) -> bool | None:
+    """Update cues in place. The cached stage signals pending translation or reading work."""
+    if stage == "all":
+        for step in ("cached", "google", "llm"):
+            translate_cues(cues, settings, store, notes, stage=step)
+        return None
+    if stage not in ("cached", "google", "llm"):
+        raise ValueError(f"Unknown translation stage: {stage}")
+    needs_llm = _translate_english(cues, settings, store, notes, stage)
+    if stage == "llm":
+        refine_readings_llm(cues, settings, store, notes)
+    if stage == "cached":
+        needs_readings = refine_readings_llm(cues, settings, store, notes, cache_only=True)
+        return needs_llm or needs_readings
+    return None

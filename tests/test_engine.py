@@ -2,13 +2,14 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import Mock
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 from lyric_mpvmerger.alignment import align, roman
-from lyric_mpvmerger.engine import request_id
+from lyric_mpvmerger.engine import Resolver, request_id
 from lyric_mpvmerger.evidence import caption_tokens
 from lyric_mpvmerger.fingerprint import RATE, locate, signature
 from lyric_mpvmerger.media import Media, chapter_windows, episode_name, identify
@@ -21,6 +22,24 @@ from lyric_mpvmerger.translate import clean_for_translation, translate_cues
 
 
 class EngineTests(unittest.TestCase):
+    def test_stream_ed_before_mislabeled_credits(self):
+        resolver = Resolver.__new__(Resolver)
+        resolver.media = Media("http://localhost/episode", 1420, "0:1", [], {"ED": (1325, 1413)})
+        resolver.windows = resolver.media.chapters
+        resolver.retry_stream = False
+        resolver.notes = []
+        rng = np.random.default_rng(10)
+        ref = rng.normal(size=(1780, 24)).astype("f")
+        ref /= np.linalg.norm(ref, axis=1, keepdims=True)
+        tail = np.zeros((9600, 24), dtype="f")
+        tail[1892:1892 + len(ref)] = ref
+        resolver.reference = Mock(return_value=(ref, 89))
+        resolver._sample_ranges = Mock(side_effect=[[(1319, tail[-2000:])], [(940, tail)]])
+        result = resolver.placement("ED", [{"audio": "reference"}])
+        self.assertEqual(result[4], "audio fingerprint")
+        self.assertAlmostEqual(result[1], 1034.6)
+        self.assertEqual(resolver._sample_ranges.call_args.args[0], [(940, 480)])
+
     def test_release_and_season(self):
         self.assertEqual(episode_name("[Group] Some Show - 08v2 (1080p) [abc].mkv"), ("Some Show", 8))
         self.assertEqual(episode_name("Some.Show.S02E08.name.mkv"), ("Some Show Season 2", 8))
@@ -587,6 +606,115 @@ class EngineTests(unittest.TestCase):
             "OP": (30.0, 120.0),
             "ED": (1320.0, 1410.0),
         })
+
+    def test_automatic_uta_net_failsafe_uses_mal_japanese_aliases_and_symbol_stripping(self):
+        from unittest.mock import patch
+        from lyric_mpvmerger.providers import split_artist_variants, uta_net_search
+
+        self.assertEqual(
+            split_artist_variants("Sangatsu no Phantasia (三月のパンタシア)"),
+            ("Sangatsu no Phantasia", ["三月のパンタシア"]),
+        )
+        self.assertEqual(
+            split_artist_variants("Dara-san (CV: Mutsumi Tamura)"),
+            ("Dara-san", []),
+        )
+
+        class DummyNet:
+            online = True
+            def __init__(self, store):
+                self.store = store
+            def get(self, url, *args, **kwargs):
+                if "liriqo" in url:
+                    raise Problem("api.liriqo-alfarrizi.my.id returned HTTP 530.")
+                return []
+
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(Path(folder))
+            try:
+                net = DummyNet(store)
+                # Symbol-stripped Uta-Net search + Japanese alt_artists ranking
+                def fake_query(_net, kw, bselect):
+                    if kw == "ダラダラダンシング":
+                        return [(396251, "ダラダラダンシング", "ダラさん")]
+                    if kw == "ひなたぼっこ":
+                        return [
+                            (134203, "ひなたぼっこ", "カサリンチュ"),
+                            (395635, "ひなたぼっこ", "REIRIE"),
+                        ]
+                    if kw == "風の中は走るっきゃないっ！":
+                        return [(400252, "風の中は走るっきゃないっ！", "三月のパンタシア")]
+                    return []
+
+                with patch("lyric_mpvmerger.providers._uta_net_query", side_effect=fake_query):
+                    self.assertEqual(uta_net_search(net, "ダラダラ♡ダンシング", ""), [396251])
+                    self.assertEqual(uta_net_search(net, "ひなたぼっこ", "REIRIE")[0], 395635)
+
+                    mal_rows = [
+                        {
+                            "slot": "OP",
+                            "title": "Kaze no Naka wa Hashiru kkya Nai!",
+                            "alt_titles": ["風の中は走るっきゃないっ！"],
+                            "artist": "Sangatsu no Phantasia",
+                            "alt_artists": ["三月のパンタシア"],
+                        }
+                    ]
+                    fake_song = {
+                        "source": "Uta-Net #400252",
+                        "title": "風の中は走るっきゃないっ！",
+                        "artist": "Sangatsu no Phantasia",
+                        "lines": [{"text": "風の中は走るっきゃないっ！"}],
+                    }
+                    with patch("lyric_mpvmerger.providers.mal_themes", return_value=mal_rows), \
+                         patch("lyric_mpvmerger.providers.uta_net_song", return_value=fake_song) as mock_song:
+                        notes = []
+                        found = list(candidates(
+                            net,
+                            "Kaze no Naka wa Hashirukkyanai!",
+                            "Sangatsu no Phantasia",
+                            ["liriqo", "lrclib"],
+                            notes,
+                            mal_id=61578,
+                            slot="OP",
+                        ))
+                        self.assertEqual(len(found), 1)
+                        self.assertEqual(found[0]["source"], "Uta-Net #400252")
+                        mock_song.assert_called_once_with(net, 400252, "風の中は走るっきゃないっ！", "Sangatsu no Phantasia")
+            finally:
+                store.db.close()
+
+    def test_english_proportional_width_scaling(self):
+        from lyric_mpvmerger.subtitles import english_width
+
+        medium_eng = "I will keep running toward the light even if the night feels endless"
+        long_eng = (
+            "I will keep running toward the light until the very end of the world no matter how many storms stand in my way"
+        )
+        jp_text = "夜がどれほど長くても光へ向かって走り続けるから"
+        settings = dict(
+            japanese=True,
+            english=True,
+            furigana=True,
+            karaoke=False,
+            japanese_font_size=37,
+            english_font_size=40,
+            english_position="bottom",
+        )
+
+        # ~67 chars stays full size (40) under proportional Segoe UI width.
+        ass_med = render([dict(start=0.0, end=3.0, line=dict(text=jp_text), english=medium_eng)], settings)
+        self.assertIn(r"\fs40}" + medium_eng, ass_med)
+        self.assertIn("MarginL, MarginR", ass_med)
+        self.assertIn(",20,20,26,1\n", ass_med)
+
+        # Very long English line (> ~97% width) shrinks smoothly so width * font <= 1240.
+        ass_long = render([dict(start=0.0, end=3.0, line=dict(text=jp_text), english=long_eng)], settings)
+        import re
+        m = re.search(r"English,,0,0,0,,\{\\an2\\pos\(640,694\)\\fs(\d+)\}", ass_long)
+        self.assertIsNotNone(m)
+        shrunk_fs = int(m.group(1))
+        self.assertLess(shrunk_fs, 40)
+        self.assertLessEqual(english_width(long_eng) * shrunk_fs, 1240)
 
 
 if __name__ == "__main__":
