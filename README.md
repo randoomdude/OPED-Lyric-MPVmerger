@@ -4,6 +4,10 @@ All-in-one realtime anime OP/ED lyric alignment and subtitle overlay engine for 
 
 Lyric-MPVmerger detects opening and ending themes in the background while playback continues, aligns Japanese lyrics with word-level karaoke timing and automatic furigana, optionally translates them to English, and loads them onto mpv's secondary subtitle track without disturbing your primary dialogue or signs track.
 
+<p align="center">
+  <img src="demo.webp" alt="Lyric-MPVmerger in action: OP lyrics time-aligned and overlaid during mpv playback" width="640">
+</p>
+
 ## Quick start (Windows)
 
 Download and extract the latest **Lyric-MPVmerger** Windows release archive, keeping the extracted folder together:
