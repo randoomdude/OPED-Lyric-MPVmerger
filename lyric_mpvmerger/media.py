@@ -142,8 +142,8 @@ def proc(args, timeout=45, input_bytes=None):
         return stdout
 
 
-def input_options(source):
-    return ["-rw_timeout", "8000000", "-protocol_whitelist", "http,https,tcp,tls,crypto"] if remote(source) else []
+def input_options(source, *, read_timeout=8):
+    return ["-rw_timeout", str(read_timeout * 1_000_000), "-protocol_whitelist", "http,https,tcp,tls,crypto"] if remote(source) else []
 
 
 @dataclass
@@ -216,10 +216,15 @@ def inspect(source, settings, hint=None):
 def extract(media, settings, start, length, rate):
     if not math.isfinite(start + length) or start < 0 or not 0 < length <= 3600:
         raise Problem("Audio extraction needs a bounded time window.")
-    args = [executable("ffmpeg", settings), "-nostdin", "-v", "error", *input_options(media.path),
+    # A local torrent server may need to fetch pieces before satisfying a seek.
+    loopback = remote(media.path) and urlsplit(media.path).hostname in ("127.0.0.1", "localhost", "::1")
+    timeout = max(22, min(110, length / 12 + 15))
+    if loopback:
+        timeout = max(60, timeout)
+    args = [executable("ffmpeg", settings), "-nostdin", "-v", "error", *input_options(media.path, read_timeout=30 if loopback else 8),
             "-ss", f"{start:.3f}", "-i", media.path, "-map", media.audio, "-t", f"{length:.3f}",
             "-vn", "-sn", "-dn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "pipe:1"]
-    return proc(args, max(22, min(110, length / 12 + 15)))
+    return proc(args, timeout)
 
 
 def search_ranges(media):

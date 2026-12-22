@@ -1,0 +1,36 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Lyrics,MS Gothic,40,&H00FFFFFF,&H00AAEDFF,&H00171116,&H90000000,0,0,0,0,100,100,0,0,1,2,1,8,24,24,30,1
+Style: Reading,MS Gothic,19,&H00FFFFFF,&H00FFFFFF,&H00171116,&H90000000,0,0,0,0,100,100,0,0,1,1.4,0,8,24,24,8,1
+Style: English,Segoe UI,38,&H00FFFFFF,&H00FFFFFF,&H00171116,&H90000000,0,1,0,0,100,100,0,0,1,2,1,2,20,20,26,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.43,0:00:02.95,Lyrics,,0,0,0,,{\an8\pos(640,37)\fs34}{\kt0\kf22}(一・{\kt22\kf24}十・{\kt46\kf32}百・{\kt78\kf34}千) {\kt114\kf40}楽{\kt154\kf88}になる
+Dialogue: 1,0:00:00.43,0:00:02.95,Reading,,0,0,0,,{\an2\pos(462,37)\fs16}いち
+Dialogue: 1,0:00:00.43,0:00:02.95,Reading,,0,0,0,,{\an2\pos(530,37)\fs12}じゅう
+Dialogue: 1,0:00:00.43,0:00:02.95,Reading,,0,0,0,,{\an2\pos(598,37)\fs12}ひゃく
+Dialogue: 1,0:00:00.43,0:00:02.95,Reading,,0,0,0,,{\an2\pos(666,37)\fs16}せん
+Dialogue: 1,0:00:00.43,0:00:02.95,Reading,,0,0,0,,{\an2\pos(734,37)\fs16}らく
+Dialogue: 0,0:00:00.43,0:00:02.95,English,,0,0,0,,{\an2\pos(640,694)\fs42}(1, 10, 100, 1,000) It gets easier.
+Dialogue: 0,0:00:03.15,0:00:05.97,Lyrics,,0,0,0,,{\an8\pos(640,37)\fs34}{\kt0\kf68}(一万 {\kt68\kf68}十万) {\kt136\kf78}狂い{\kt214\kf58}出す
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(504,37)\fs16}いち
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(538,37)\fs16}まん
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(589,37)\fs12}じゅう
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(623,37)\fs16}まん
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(691,37)\fs16}くる
+Dialogue: 1,0:00:03.15,0:00:05.97,Reading,,0,0,0,,{\an2\pos(759,37)\fs16}だ
+Dialogue: 0,0:00:03.15,0:00:05.97,English,,0,0,0,,{\an2\pos(640,694)\fs42}(10,000,000,000) Going crazy
+Dialogue: 0,0:00:06.07,0:00:08.71,Lyrics,,0,0,0,,{\an8\pos(640,37)\fs34}{\kt0\kf68}(百万 {\kt68\kf64}千万) {\kt140\kf76}戻れ{\kt216\kf38}ない
+Dialogue: 1,0:00:06.07,0:00:08.71,Reading,,0,0,0,,{\an2\pos(504,37)\fs12}ひゃく
+Dialogue: 1,0:00:06.07,0:00:08.71,Reading,,0,0,0,,{\an2\pos(538,37)\fs16}まん
+Dialogue: 1,0:00:06.07,0:00:08.71,Reading,,0,0,0,,{\an2\pos(606,37)\fs16}せんばん
+Dialogue: 1,0:00:06.07,0:00:08.71,Reading,,0,0,0,,{\an2\pos(691,37)\fs16}もど
+Dialogue: 0,0:00:06.07,0:00:08.71,English,,0,0,0,,{\an2\pos(640,694)\fs42}(Million millions) I can't go back

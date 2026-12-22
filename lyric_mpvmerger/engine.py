@@ -264,7 +264,7 @@ class Resolver:
         align_options = [__version__, audio_key, song["query_title"], song["query_artist"], song.get("uta_net_id"),
                          digest(json.dumps(supplied, ensure_ascii=False).encode()) if supplied else None,
                          self.settings["alignment"], self.settings["whisper_model"], self.settings["providers"]]
-        cacheable = bool(score is not None or self.release)
+        cacheable = bool(score is not None or (self.release and not self.retry_stream))
         ck = "align-v1:" + digest(json.dumps(align_options).encode())
         aligned = self.store.get(ck) if cacheable else None
         if not aligned:
@@ -388,7 +388,7 @@ class Resolver:
         token = uuid.uuid4().hex
         self.store.put(self._refinement_key(slot, token), {
             "draft": draft, "report": self.report[slot], "placement": self.placements[slot],
-            "notes": self.notes,
+            "notes": self.notes, "retry_stream": self.retry_stream,
         }, 3600)
         return token
 
@@ -399,6 +399,7 @@ class Resolver:
         self.report[slot] = saved["report"]
         self.placements[slot] = saved["placement"]
         self.notes.extend(saved["notes"])
+        self.retry_stream = saved.get("retry_stream", False)
         return saved["draft"]
 
     def _safe_warmup(self):
@@ -455,7 +456,11 @@ class Resolver:
                     self.notes.append(f"{draft['slot']}: {exc}")
         result = {"status": "ready" if tracks else "no_match", "series": self.series, "episode": self.episode,
                   "tracks": tracks, "placements": self.placements, "notes": list(dict.fromkeys(self.notes)),
-                  "retry_when_buffered": self.retry_stream and len(tracks) < len(slots),
+                  "retry_when_buffered": self.retry_stream and (
+                      len(tracks) < len(slots) or any(
+                          p.get("method") in ("chapter", "AniSkip") for p in self.placements.values()
+                      )
+                  ),
                   "osd_notifications": self.settings.get("osd_notifications", True)}
         if refinement:
             result["refinement"] = refinement

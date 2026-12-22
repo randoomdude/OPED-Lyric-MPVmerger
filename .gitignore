@@ -28,3 +28,7 @@ daemon.lock
 Thumbs.db
 .vscode/
 .idea/
+
+# Local vendored Python packages
+.unsloth-packages/
+

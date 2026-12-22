@@ -1,0 +1,516 @@
+[Script Info]
+Title: [Erai-raws] es_419
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+PlayResX: 640
+PlayResY: 360
+LayoutResX: 640
+LayoutResY: 360
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Gen_Main,Trebuchet MS,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,2,10,10,18,1
+Style: Gen_Italics,Trebuchet MS,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,-1,0,0,100,100,0,0,1,2,1,2,10,10,18,1
+Style: Gen_Main_Up,Trebuchet MS,24,&H00FFFFFF,&H000000FF,&H00000000,&H00090909,0,0,0,0,100,100,0,0,1,2,1,8,10,10,18,1
+Style: Gen_Italics_top,Trebuchet MS,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,-1,0,0,100,100,0,0,1,2,1,8,10,10,18,1
+Style: Cart_A_Tre,Trebuchet MS,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1
+Style: Cart_A_Tim,Times New Roman,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1
+Style: Cart_A_Verd,Verdana,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1
+Style: Cart_A_Com,Comic Sans MS,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1
+Style: Cart_A_Ari,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1
+Style: OPED_Lyrics,Arial,23,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2,1,8,12,12,14,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:04.98,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HCECECE&\bord0\shad0\fs16\pos(320,70)}Esta obra es ficción.\N\N\NEl Forex (negociación de divisas con margen) es una actividad de alto riesgo y las pérdidas pueden superar el margen depositado.\N\N\NOperar en exceso puede afectar tu vida diaria, así que reflexiona bien y actúa con prudencia.\N\N\NLa historia muestra brókers de forex extranjeros y operaciones con alto apalancamiento que no se ajustan a la ley japonesa, pero existe riesgo al operar con entidades no registradas ante la Agencia de Servicios Financieros. Por favor, no lo intentes.\N\N\NSi vas a operar de verdad, lee con atención toda la documentación precontractual. Una vez que entiendas su contenido, ten presente que operar en forex es decisión tuya y asumes toda la responsabilidad.
+Dialogue: 0,0:00:00.00,0:00:04.98,Cart_A_Tre,CARTEL,0,0,0,,{\p1\fscx300\fscy500\1c&H1A1A1A&\3c&H000000&\bord0\blur1\pos(317.48,67.06)}m 0 0 l 200 0 200 50 0 50{\p0\c&H1A1A1A&}
+Dialogue: 0,0:00:07.24,0:00:09.57,Cart_A_Tre,CARTEL,0,0,0,,{\3c&H6526EA&\blur1\fs10\pos(326.98,138.1)}Se acerca un tifón: oleaje alto en zonas costeras
+Dialogue: 0,0:00:07.24,0:00:09.57,Cart_A_Tre,CARTEL,0,0,0,,{\3c&H6526EA&\blur1\fs10\pos(365.32,60.84)}Posponen anuncio de nuevo dispositivo por posible retraso de piezas
+Dialogue: 1,0:00:07.24,0:00:09.57,Gen_Italics,newscaster,0,0,0,,Pasamos a nuestra próxima sección.
+Dialogue: 0,0:00:07.24,0:00:09.57,Cart_A_Tre,CARTEL,0,0,0,,{\3c&H6526EA&\blur1\fs10\pos(319.22,177.44)}Fallas en el primer día del nuevo sistema
+Dialogue: 0,0:00:07.24,0:00:09.57,Cart_A_Tre,CARTEL,0,0,0,,{\3c&H6526EA&\blur1\fs10\pos(366.32,98.36)}Cadena popular reduce horario nocturno: se agrava la falta de personal
+Dialogue: 0,0:00:09.66,0:00:11.57,Gen_Italics,hostess,0,0,0,,¡El ranking del horóscopo para hoy!
+Dialogue: 0,0:00:11.66,0:00:13.83,Gen_Italics,hostess,0,0,0,,El signo con más suerte hoy es…
+Dialogue: 0,0:00:13.91,0:00:15.77,Gen_Italics,hostess,0,0,0,,¡Piscis!
+Dialogue: 0,0:00:15.87,0:00:17.29,Gen_Main,Mebuki,0,0,0,,Esa soy yo.
+Dialogue: 1,0:00:17.29,0:00:23.29,Cart_A_Tre,CARTEL,0,0,0,,{\an9\i1\c&HF8CCDD&\3c&H995D65&\bord1.2\shad0\fs10\pos(611.28,98.12)}Segundo lugar: Tauro\NTercer lugar: Géminis\NCuarto lugar: Leo\NQuinto lugar: Cáncer\NSexto lugar: Escorpio\NSéptimo lugar: Aries\NOctavo lugar: Virgo\NNoveno lugar: Capricornio\NDécimo lugar: Libra\NUndécimo lugar: Sagitario\N{\c&HC69098&\3c&H832827&}Duodécimo lugar: Acuario
+Dialogue: 0,0:00:17.29,0:00:22.13,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fad(0,60)\3c&HBB744D&\fnImpact\fscx90\b0\fsp1.5\fs20\bord\blur1\pos(319.36,70.56)}Ranking del horóscopo para hoy
+Dialogue: 0,0:00:17.29,0:00:23.29,Cart_A_Tre,CARTEL,0,0,0,,{\an9\p1\alpha&H20&\fscx60\fscy235\1c&HFFFFFF&\3c&HEAD3FD&\bord1\pos(620.16,94.72)}m 0 0 l 200 0 200 50 0 50{\p0}
+Dialogue: 0,0:00:17.29,0:00:22.13,Cart_A_Ari,CARTEL,0,0,0,,{\fad(0,60)\c&H4F9BB3&\3c&HFFFFFF&\bord3\blur1\pos(143.36,248.12)}Primer lugar: Piscis
+Dialogue: 2,0:00:17.37,0:00:20.25,Gen_Italics,hostess,0,0,0,,¡Se avecina una gran oportunidad!
+Dialogue: 2,0:00:20.33,0:00:23.29,Gen_Italics,hostess,0,0,0,,¡Su objeto de la suerte\Nes una pulsera!
+Dialogue: 0,0:00:23.72,0:00:26.15,Gen_Main,Mebuki,0,0,0,,¿Cómo que una pulsera…?
+Dialogue: 0,0:00:27.92,0:00:30.71,Gen_Main,Mebuki,0,0,0,,¡A estas alturas,\Nme aferraré a lo que sea!
+Dialogue: 0,0:00:31.11,0:00:35.43,Gen_Main,Mebuki,0,0,0,,¡Doy inicio a la operación\Nde depositar todo mi dinero para vivir!
+Dialogue: 0,0:00:36.06,0:00:40.06,Cart_A_Tre,CARTEL,0,0,0,,{\c&H4E4B54&\3c&HF6F6F6&\blur0.5\bord0\frz32.01\1n2\pos(62.16,130.04)\frx26\fry346}Depósito
+Dialogue: 0,0:00:36.06,0:00:40.06,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494552&\fax-.3\bord0\fs13\pos(489.76,155.4)\frx40\fry356}Saldo tras la transacción
+Dialogue: 0,0:00:36.06,0:00:40.06,Cart_A_Tre,CARTEL,0,0,0,,{\c&H39363F&\bord0\fax-.25\fs15\frx50\fry342\pos(309.92,266.24)}Cuenta extranjera
+Dialogue: 1,0:00:36.06,0:00:40.06,Gen_Italics,Mebuki,0,0,0,,¡Depositaré toda la beca de cada mes\Nen la cuenta de FX!
+Dialogue: 0,0:00:36.06,0:00:40.06,Cart_A_Tre,CARTEL,0,0,0,,{\c&H383341&\bord0\shad0\frx44\fry354\an2\pos(584.68,278.96)}yenes
+Dialogue: 0,0:00:40.49,0:00:43.81,Gen_Italics,Mebuki,0,0,0,,¡Así subirá mi línea de muerte\Ny podré sobrevivir!
+Dialogue: 0,0:00:44.09,0:00:45.73,Gen_Italics,Mebuki,0,0,0,,¡Me basta con una comida al día!
+Dialogue: 0,0:00:45.82,0:00:48.69,Gen_Italics,Mebuki,0,0,0,,¡Me las arreglaré con agua del grifo\Ny cortezas de pan!
+Dialogue: 0,0:00:48.78,0:00:53.32,Gen_Italics,Mebuki,0,0,0,,¡Y con la comida que a veces me envía\Nmi familia, estaré bien nutrida!
+Dialogue: 0,0:00:53.41,0:00:55.58,Gen_Italics,Mebuki,0,0,0,,Será una barrera infranqueable.
+Dialogue: 1,0:00:59.44,0:01:00.47,Gen_Main,Mebuki,0,0,0,,¡Viva!
+Dialogue: 0,0:00:59.71,0:01:04.46,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fs40\t(0,266,\fs38)\c&HEEF5F8&\bord0\shad2\blur0.4\t(4270,4750,\blur6)\fnArial Black\4c&H232B31&\pos(320,18.08)}Barrera infranqueable
+Dialogue: 1,0:01:00.54,0:01:04.46,Gen_Italics,Mebuki,0,0,0,,¡Mientras no sufra un cierre forzoso,\Nes una táctica infalible para ganar!
+Dialogue: 0,0:01:05.04,0:01:08.01,Gen_Italics,Mebuki,0,0,0,,¡Esta es mi operación invencible!
+Dialogue: 0,0:02:42.07,0:02:44.44,Gen_Main,Mebuki,0,0,0,,Iba a lograrlo con esta estrategia.
+Dialogue: 0,0:02:44.52,0:02:46.50,Gen_Main,Mebuki,0,0,0,,Se suponía que iba a lograrlo.
+Dialogue: 0,0:02:46.60,0:02:48.68,Gen_Main,Mebuki,0,0,0,,Se suponía que era infalible.
+Dialogue: 0,0:02:49.19,0:02:51.94,Gen_Main,Mebuki,0,0,0,,No, esto es imposible…
+Dialogue: 0,0:02:51.94,0:02:56.45,Cart_A_Ari,CARTEL,0,0,0,,{\an8\3c&H77904D&\blur0.3\frz-9.6\c&HCED4C2&\bord0\fs13\frx6\fry26\pos(503.2,101)}Saldo de la cuenta
+Dialogue: 1,0:02:52.03,0:02:56.45,Gen_Italics,Mebuki,0,0,0,,Aunque deposite 100 000 yenes al mes,\Nsolo gano 0.5 yenes de vida.
+Dialogue: 0,0:02:56.80,0:03:00.62,Gen_Italics,Mebuki,0,0,0,,Pero ya subió\Ncasi 4 yenes en dos semanas…
+Dialogue: 0,0:03:00.70,0:03:03.51,Gen_Italics,Mebuki,0,0,0,,A este ritmo, los depósitos\Nno darán abasto.
+Dialogue: 0,0:03:03.58,0:03:05.60,Gen_Italics,Mebuki,0,0,0,,¡No me alcanza el dinero para nada!
+Dialogue: 0,0:03:06.14,0:03:07.50,Gen_Italics,Mebuki,0,0,0,,¡Estoy acabada!
+Dialogue: 0,0:03:16.68,0:03:20.19,Gen_Main,Mebuki,0,0,0,,10 yenes… No, me bastaría con 1 yen.
+Dialogue: 0,0:03:20.26,0:03:24.04,Gen_Main,Mebuki,0,0,0,,Si todos los japoneses me donaran eso,\Nestaría salvada…
+Dialogue: 0,0:03:24.97,0:03:27.77,Gen_Main,Mebuki,0,0,0,,¡¿Por qué este país\Nno puede hacer algo así?!
+Dialogue: 0,0:03:31.19,0:03:33.69,Cart_A_Tre,CARTEL,0,0,0,,{\an1\fs12\c&H5F5B67&\bord0\shad0\fad(146,1)\pos(170,134.44)}¡Cuánto tiempo!\NYa casi empiezan las clases. Antes de eso, y de paso para vernos,\Npodríamos hacer un informe parcial de la Batalla de Inversiones en FX (?).
+Dialogue: 0,0:03:31.19,0:03:33.69,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H5B6263&\bord0\blur0.3\fad(146,1)\pos(100,48.12)}Mensaje
+Dialogue: 0,0:03:38.42,0:03:41.41,Gen_Main,Yasuko,0,0,0,,¿Estos? Los diseñé yo.
+Dialogue: 0,0:03:41.75,0:03:45.02,Gen_Main,Kurumi,0,0,0,,¿En serio? ¿Esos broches para el pelo\Ntambién los hiciste tú?
+Dialogue: 0,0:03:45.11,0:03:46.11,Gen_Main,Yasuko,0,0,0,,Sí.
+Dialogue: 0,0:03:46.20,0:03:50.50,Gen_Main,Yasuko,0,0,0,,Intenté venderlos en Internet,\Npero no tuve suerte.
+Dialogue: 0,0:03:50.58,0:03:54.25,Gen_Main,Mochiko,0,0,0,,¿No es complicado vender productos\Nsin tener una marca reconocida?
+Dialogue: 0,0:03:54.34,0:03:55.74,Gen_Main,Yasuko,0,0,0,,Sí, es verdad.
+Dialogue: 0,0:03:55.84,0:03:58.80,Gen_Main,Yasuko,0,0,0,,Por eso ahora\Nvoy a probar a dibujar manga.
+Dialogue: 0,0:03:58.88,0:04:02.76,Gen_Main,Yasuko,0,0,0,,Quiero hacerme conocida en redes\Ny tal vez participar en la Comichia.
+Dialogue: 0,0:04:02.85,0:04:05.10,Gen_Main,Mochiko,0,0,0,,Bueno, no pierdes nada con intentarlo.
+Dialogue: 0,0:04:05.37,0:04:09.23,Gen_Italics,Mebuki,0,0,0,,Normalmente, en estos casos\Ntambién les serviría dulces o algo así…
+Dialogue: 0,0:04:05.37,0:04:08.82,Gen_Main_Up,Kurumi,0,0,0,,Sí, sí. Tú puedes lograrlo, Yasuko.
+Dialogue: 0,0:04:08.89,0:04:12.15,Gen_Main_Up,Yasuko,0,0,0,,¡Gracias! ¡Sí, voy a intentarlo!
+Dialogue: 0,0:04:09.31,0:04:13.36,Gen_Italics,Mebuki,0,0,0,,¡Pero no les daré nada! Lo siento…\N¡Todo es mi comida de emergencia!
+Dialogue: 0,0:04:15.73,0:04:17.44,Gen_Main,Mebuki,0,0,0,,Les dejo el té.
+Dialogue: 0,0:04:17.53,0:04:18.66,Gen_Main,Kurumi,0,0,0,,Gracias.
+Dialogue: 0,0:04:18.74,0:04:20.82,Gen_Main,Yasuko,0,0,0,,¡Ya llegó!
+Dialogue: 0,0:04:25.95,0:04:27.70,Gen_Italics,Mebuki,0,0,0,,¡Ni lo sueñes, Yasuko!
+Dialogue: 0,0:04:27.79,0:04:31.35,Gen_Italics,Mebuki,0,0,0,,¡Te equivocas si crees que habrá dulces\Ncada vez que vengas a mi casa!
+Dialogue: 0,0:04:31.73,0:04:33.88,Gen_Main,Kurumi,0,0,0,,Bueno, vamos al grano.
+Dialogue: 1,0:04:33.96,0:04:34.98,Gen_Main,Kurumi,0,0,0,,¡Tarán!
+Dialogue: 0,0:04:33.96,0:04:37.63,Cart_A_Com,CARTEL,0,0,0,,{\an7\fad(272,0)\c&H363636&\3c&HFCFAFA&\blur1\bord3\fs15\pos(8.48,209.76)}Jirafa\N{\c&HCB182F&\fs20}Reglas de la Batalla\Nde Inversiones\N{\c&H514F4F&\gs15} Diseñadas por Kurumi
+Dialogue: 1,0:04:35.05,0:04:37.63,Gen_Main,Kurumi,0,0,0,,¡Traje las reglas\Nde la Batalla de Inversiones!
+Dialogue: 0,0:04:37.72,0:04:38.80,Gen_Main,Kurumi,0,0,0,,¿Qué les parece?
+Dialogue: 0,0:04:38.88,0:04:41.33,Gen_Main,Mochiko,0,0,0,,Ahora que lo dices,\Nno las habíamos definido.
+Dialogue: 0,0:04:41.43,0:04:44.20,Gen_Main,Yasuko,0,0,0,,Mebuki, tú también escucha.
+Dialogue: 0,0:04:44.26,0:04:46.22,Gen_Italics,Mebuki,0,0,0,,No estoy para eso…
+Dialogue: 0,0:04:46.31,0:04:48.10,Gen_Main,Kurumi,0,0,0,,Son solo unas reglas sencillas.
+Dialogue: 0,0:04:48.10,0:04:51.56,Cart_A_Com,CARTEL,0,0,0,,{\c&H171717&\3c&HCFCFCF&\bord0\fs14\pos(479.52,258.16)}Diseñadas por Kurumi
+Dialogue: 0,0:04:48.10,0:04:51.56,Cart_A_Com,CARTEL,0,0,0,,{\an7\bord0\fs20\c&HEE2D42&\3c&HFAFAFA&\pos(216.08,109.24)}Reglas de la Batalla de Inversiones
+Dialogue: 0,0:04:48.10,0:04:51.56,Cart_A_Com,CARTEL,0,0,0,,{\an1\fs15\c&H161616&\bord0\pos(120.72,261.84)}Plazo: Desde ahora (septiembre)\Nhasta el 25 de diciembre
+Dialogue: 0,0:04:48.10,0:04:51.56,Cart_A_Com,CARTEL,0,0,0,,{\bord0\c&H414141&\3c&HFFFFFF&\pos(62.64,19.08)}Jirafa
+Dialogue: 1,0:04:48.18,0:04:51.56,Gen_Main,Kurumi,0,0,0,,¡Empecemos con el plazo:\Nhasta la Navidad de este año!
+Dialogue: 0,0:04:51.67,0:04:53.48,Gen_Main,Kurumi,0,0,0,,Segundo: selección de la ganadora.
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(546.56,230.56)}Primer lugar
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(505.88,311.2)}Segundo lugar
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs13\pos(449.76,267.36)}Tercer lugar
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(89.92,342.4)}Mochiko
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs14\pos(452.08,233.76)}Cuarto lugar
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an7\c&H191718&\3c&HFFFFFF&\fs19\bord0\pos(81.92,128)}Ganadora: no cuenta el dinero que tengas,\Nsino el porcentaje de aumento
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(88.6,221.68)}Yasuko
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(89.28,301.12)}Mebuki
+Dialogue: 0,0:04:53.48,0:04:58.11,Cart_A_Com,CARTEL,0,0,0,,{\an8\c&H282728&\bord0\fs16\pos(89.2,259.76)}Kurumi
+Dialogue: 1,0:04:53.56,0:04:58.11,Gen_Main,Kurumi,0,0,0,,Gana la que más haya hecho crecer,\Nen porcentaje, su cuenta de FX inicial.
+Dialogue: 0,0:04:58.19,0:05:01.72,Gen_Main,Kurumi,0,0,0,,Y la que más gane nos invita a comer.
+Dialogue: 0,0:05:01.81,0:05:02.81,Gen_Main,Kurumi,0,0,0,,Genial, ¿no?
+Dialogue: 0,0:05:02.90,0:05:06.01,Gen_Main,Yasuko,0,0,0,,¿Cualquier comida?\N¿Puedo pedir ramen con cerdo extra?
+Dialogue: 0,0:05:06.08,0:05:07.77,Gen_Main,Yasuko,0,0,0,,¿O mariscos de lujo?
+Dialogue: 0,0:05:07.87,0:05:09.31,Gen_Main,Kurumi,0,0,0,,Sí, lo que sea.
+Dialogue: 0,0:05:09.41,0:05:13.44,Gen_Main,Yasuko,0,0,0,,¡Genial, Mebuki!\N¡Vamos a comer con dinero ajeno!
+Dialogue: 0,0:05:13.54,0:05:15.71,Gen_Main,Mebuki,0,0,0,,Sí, qué bien.
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(232.24,97.64)}Margen:
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(288.56,148.96)}Nivel de margen (%):
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(171,145)}Posición
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(226.92,55.96)}Saldo:
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(256,122.24)}Margen libre:
+Dialogue: 0,0:05:15.71,0:05:18.09,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(263,83.56)}Equidad:
+Dialogue: 1,0:05:15.79,0:05:18.09,Gen_Italics,Mebuki,0,0,0,,Menos 550 000 yenes…
+Dialogue: 0,0:05:18.40,0:05:22.34,Gen_Italics,Mebuki,0,0,0,,¡Si sube un solo yen más,\Nperderé 700 000 yenes!
+Dialogue: 0,0:05:22.43,0:05:24.60,Gen_Italics,Mebuki,0,0,0,,¡Una comida gratis no compensa esto!
+Dialogue: 0,0:05:24.98,0:05:27.55,Gen_Italics,Mebuki,0,0,0,,Además, ¿por qué todas\Nse ven tan contentas?
+Dialogue: 0,0:05:27.64,0:05:30.06,Gen_Italics,Mebuki,0,0,0,,¿Acaso soy la única que va perdiendo?
+Dialogue: 0,0:05:30.06,0:05:32.19,Cart_A_Com,CARTEL,0,0,0,,{\an7\c&H000000&\3c&HF4F3F5&\bord0\fs10\pos(227.84,278.08)}Ganadora: no cuenta el dinero que tengas,\Nsino el porcentaje de aumento
+Dialogue: 1,0:05:30.14,0:05:32.19,Gen_Main,Kurumi,0,0,0,,Entonces, las reglas quedan así.
+Dialogue: 0,0:05:32.27,0:05:34.79,Gen_Main,Kurumi,0,0,0,,La que gane invita a todas, ¿sí?
+Dialogue: 0,0:05:34.86,0:05:37.41,Gen_Main,Yasuko,0,0,0,,¡Tranquila! ¡Yo voy perdiendo!
+Dialogue: 0,0:05:37.48,0:05:38.82,Gen_Italics,Mebuki,0,0,0,,¿Yasuko también?
+Dialogue: 1,0:05:39.30,0:05:44.67,Gen_Main_Up,Yasuko,0,0,0,,¡Voy -7 % desde el inicio!\N¡Perdí 5000 yenes!
+Dialogue: 0,0:05:39.44,0:05:45.41,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fad(482,441)\bord1.5\fscx90\blur0.5\pos(9.28,278.72)\3c&H1D1D1D&}Saldo de la cuenta FX\N71 052 yenes (-7.2 %)\N(Al inicio: 76 573 yenes)
+Dialogue: 1,0:05:44.74,0:05:46.91,Gen_Main_Up,Yasuko,0,0,0,,No hay forma de ganar en el FX…
+Dialogue: 0,0:05:46.99,0:05:49.15,Gen_Italics,Mebuki,0,0,0,,¡Pero si es una miseria!
+Dialogue: 0,0:05:49.24,0:05:51.33,Gen_Italics,Mebuki,0,0,0,,¡Eso prácticamente cuenta como ganar!
+Dialogue: 0,0:05:51.65,0:05:54.10,Gen_Main,Mochiko,0,0,0,,Entonces, yo voy perdiendo más.
+Dialogue: 0,0:05:54.17,0:05:55.77,Gen_Italics,Mebuki,0,0,0,,¿Mochiko?
+Dialogue: 1,0:05:56.36,0:06:00.79,Gen_Main_Up,Mochiko,0,0,0,,Voy -10 % desde el inicio.\NPerdí 1 200 000 yenes.
+Dialogue: 0,0:05:56.50,0:06:01.55,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fad(482,441)\bord1.5\fscx90\blur0.5\pos(9.28,278.72)\3c&H1D1D1D&}Saldo de la cuenta FX\N13 302 630 yenes (+10.7 %)\N(Al inicio: 12 014 110 yenes)
+Dialogue: 0,0:06:02.15,0:06:04.84,Gen_Italics,Mochiko,0,0,0,,No tengo por qué decir la verdad.
+Dialogue: 0,0:06:04.93,0:06:07.97,Gen_Main,Kurumi,0,0,0,,¿Eh? ¿No ibas ganando hasta hace poco?
+Dialogue: 0,0:06:08.06,0:06:10.37,Gen_Main,Mochiko,0,0,0,,Compré euros y se desplomó.
+Dialogue: 0,0:06:10.43,0:06:12.45,Gen_Main,Yasuko,0,0,0,,¡¿Cómo puedes estar tan tranquila?!
+Dialogue: 0,0:06:12.52,0:06:14.60,Gen_Main,Yasuko,0,0,0,,¡Yo me quedaría en cama un año!
+Dialogue: 0,0:06:14.72,0:06:16.76,Gen_Main,Mochiko,0,0,0,,Estoy acostumbrada a cortar pérdidas.
+Dialogue: 0,0:06:16.86,0:06:19.77,Gen_Italics,Mebuki,0,0,0,,Así que hasta Mochiko pierde a veces…
+Dialogue: 0,0:06:19.86,0:06:21.07,Gen_Italics,Mebuki,0,0,0,,Me tranquiliza un poco.
+Dialogue: 0,0:06:21.15,0:06:23.10,Gen_Main,Mochiko,0,0,0,,Tú vas ganando, ¿no, Kurumi?
+Dialogue: 0,0:06:23.20,0:06:27.12,Gen_Main,Kurumi,0,0,0,,Pues… aún no aseguré mis ganancias…
+Dialogue: 0,0:06:27.20,0:06:29.45,Gen_Main,Kurumi,0,0,0,,Bueno, mejor las aseguro ahora.
+Dialogue: 0,0:06:29.54,0:06:31.66,Gen_Main,Mochiko,0,0,0,,¿Eh? No me digas que…
+Dialogue: 0,0:06:37.74,0:06:40.64,Gen_Main,Mochiko,0,0,0,,¿Aún tenías la posición\Nde USD/JPY de aquella vez?
+Dialogue: 0,0:06:40.71,0:06:43.22,Gen_Main,Kurumi,0,0,0,,Sí, esta vez fui codiciosa.
+Dialogue: 0,0:06:43.30,0:06:47.76,Gen_Main,Mochiko,0,0,0,,Entonces, solo con esta operación\Nganaste alrededor de 1 500 000 yenes.
+Dialogue: 0,0:06:50.12,0:06:52.19,Gen_Italics,Mebuki,0,0,0,,¿Eh? ¿Cómo que…?
+Dialogue: 0,0:06:52.27,0:06:56.60,Gen_Italics,Mebuki,0,0,0,,¿Kurumi hizo lo opuesto a mí\Ny compró USD/JPY?
+Dialogue: 1,0:06:56.69,0:06:59.66,Gen_Main_Up,Kurumi,0,0,0,,¡Subí más del 70 % desde el inicio!
+Dialogue: 0,0:06:56.98,0:07:01.86,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fad(482,441)\bord1.5\fscx90\fs17\blur0.5\3c&H1D1D1D&\pos(9.28,289.92)}Saldo de la cuenta FX\N4 611 715 yenes (+73.5 %)\N(Al inicio: 2 656 690 yenes)
+Dialogue: 1,0:06:59.73,0:07:02.19,Gen_Main_Up,Kurumi,0,0,0,,Esta vez tuve una ganancia enorme.
+Dialogue: 0,0:07:02.28,0:07:07.16,Gen_Italics,Mebuki,0,0,0,,Entonces, si hubiera seguido copiando\Na Kurumi, ¿habría ganado…?
+Dialogue: 0,0:07:07.55,0:07:10.15,Gen_Italics,Mebuki,0,0,0,,¡Qué rabia!
+Dialogue: 0,0:07:11.41,0:07:14.10,Gen_Main,Mochiko,0,0,0,,Demos por ganadora a Kurumi y ya.
+Dialogue: 0,0:07:14.16,0:07:15.83,Gen_Main,Mochiko,0,0,0,,Quiero retirarme de una vez.
+Dialogue: 0,0:07:15.91,0:07:18.11,Gen_Main,Yasuko,0,0,0,,Sí, la verdad.
+Dialogue: 0,0:07:18.21,0:07:20.50,Gen_Main,Yasuko,0,0,0,,Por cierto, ¿y tú, Mebuki?
+Dialogue: 0,0:07:22.84,0:07:28.89,Gen_Main,Yasuko,0,0,0,,Bueno, ya sabes…\NDejemos que nos inviten a comer, ¿sí?
+Dialogue: 0,0:07:28.97,0:07:31.24,Gen_Main,Mebuki,0,0,0,,No, yo voy a luchar…
+Dialogue: 0,0:07:31.31,0:07:34.85,Gen_Main,Mebuki,0,0,0,,¡Ahora mismo tengo\Nla posición más poderosa!
+Dialogue: 0,0:07:35.24,0:07:38.18,Gen_Main,Mebuki,0,0,0,,¡La que ganará al final seré yo!
+Dialogue: 0,0:07:38.98,0:07:41.08,Gen_Main,Kurumi,0,0,0,,¿Eh?
+Dialogue: 0,0:07:41.48,0:07:43.64,Gen_Main,Yasuko,0,0,0,,Ya déjalo, tonta.
+Dialogue: 0,0:07:46.61,0:07:48.29,Gen_Main,Yasuko,0,0,0,,¡Nos vemos!
+Dialogue: 0,0:07:48.36,0:07:51.12,Gen_Main,Kurumi,0,0,0,,Nos vemos el lunes en la universidad.
+Dialogue: 0,0:07:51.20,0:07:53.85,Gen_Main,Yasuko,0,0,0,,Yo ahora tengo que ir a trabajar.
+Dialogue: 0,0:07:53.95,0:07:55.54,Gen_Main,Kurumi,0,0,0,,Suerte en el trabajo.
+Dialogue: 0,0:08:00.17,0:08:01.92,Cart_A_Com,CARTEL,0,0,0,,{\an7\fax.2\c&H3C322D&\b0\3c&H887C72&\blur0.4\fs15\pos(232,28.16)\frz15.35\frx12\fry0}Para Mebuki:\NProcura comer bien
+Dialogue: 0,0:08:11.49,0:08:15.32,Gen_Italics,Mochiko,0,0,0,,Vaya, sí tiene unos padres decentes.
+Dialogue: 0,0:08:16.02,0:08:18.56,Gen_Main,Mebuki,0,0,0,,Perdón por hacerte quedar.
+Dialogue: 0,0:08:18.64,0:08:21.73,Gen_Main,Mebuki,0,0,0,,La verdad, ahora tengo\Nuna pérdida flotante terrible.
+Dialogue: 0,0:08:21.81,0:08:24.81,Gen_Main,Mochiko,0,0,0,,Qué duro, y eso que tienes\Nla posición más poderosa.
+Dialogue: 0,0:08:24.90,0:08:26.35,Gen_Main,Mochiko,0,0,0,,¿Cuánto vas perdiendo?
+Dialogue: 0,0:08:31.25,0:08:33.65,Gen_Main,Mochiko,0,0,0,,¿Unos 500 000 yenes?
+Dialogue: 0,0:08:33.74,0:08:36.67,Gen_Main,Mochiko,0,0,0,,Con la subida del USD/JPY,\Nte están asando bien doradita.
+Dialogue: 0,0:08:36.75,0:08:38.87,Gen_Main,Mebuki,0,0,0,,Sí, estoy carbonizada.
+Dialogue: 0,0:08:39.19,0:08:43.35,Gen_Italics,Mochiko,0,0,0,,Ahora, una cerda en corto en USD/JPY\Nes la más débil, no la más poderosa.
+Dialogue: 0,0:08:43.86,0:08:48.66,Gen_Main,Mochiko,0,0,0,,Pero pasaste de 200 000 yenes\Na casi 700 000, ¿no?
+Dialogue: 0,0:08:48.76,0:08:52.34,Gen_Main,Mebuki,0,0,0,,¡Estos 700 000 yenes son\Nla matrícula del próximo año!
+Dialogue: 0,0:08:52.43,0:08:55.99,Gen_Main,Mebuki,0,0,0,,Como ya quemé todo con la libra,\Neste es mi segundo depósito.
+Dialogue: 0,0:08:56.33,0:08:57.98,Gen_Main,Mochiko,0,0,0,,Ah… Ya veo…
+Dialogue: 0,0:08:58.06,0:09:02.23,Gen_Italics,Mochiko,0,0,0,,¿En serio? Se volvió\Nun cerdo asado de lo más apetitoso.
+Dialogue: 0,0:09:02.31,0:09:05.72,Gen_Main,Mebuki,0,0,0,,¿Qué…? ¿Qué debería hacer?
+Dialogue: 0,0:09:07.19,0:09:10.80,Gen_Main,Mochiko,0,0,0,,Bueno, cálmate.\NPor ahora, te diré dos cosas.
+Dialogue: 0,0:09:11.86,0:09:15.23,Gen_Main,Mochiko,0,0,0,,Primero: hiciste bien en depositar\Nel dinero de la matrícula.
+Dialogue: 0,0:09:15.33,0:09:18.25,Gen_Main,Mochiko,0,0,0,,Sin ese depósito,\Nni tendrías la oportunidad de remontar.
+Dialogue: 0,0:09:19.59,0:09:22.65,Gen_Main,Mochiko,0,0,0,,Y sobre todo, aunque falles,\Ntus padres pagarán.
+Dialogue: 0,0:09:22.75,0:09:26.28,Gen_Main,Mebuki,0,0,0,,Pero mi familia no es rica.
+Dialogue: 0,0:09:26.38,0:09:29.46,Gen_Main,Mochiko,0,0,0,,Eres su hija querida.\NYa se las arreglarán.
+Dialogue: 0,0:09:30.21,0:09:31.97,Gen_Italics,Mochiko,0,0,0,,Si son padres normales…
+Dialogue: 0,0:09:32.48,0:09:35.96,Gen_Main,Mochiko,0,0,0,,Y segundo:\Nel USD/JPY bajará algún día.
+Dialogue: 0,0:09:36.05,0:09:39.21,Gen_Main,Mebuki,0,0,0,,¡Lo sabía! ¡¿Cuánto bajará?!
+Dialogue: 0,0:09:39.97,0:09:41.31,Gen_Main,Mochiko,0,0,0,,¿Hasta los 100 yenes?
+Dialogue: 0,0:09:41.39,0:09:43.10,Gen_Main,Mebuki,0,0,0,,¡¿En serio?!
+Dialogue: 0,0:09:43.43,0:09:46.11,Gen_Italics,Mochiko,0,0,0,,Aunque no sé cuándo pasará eso.
+Dialogue: 0,0:09:46.42,0:09:49.14,Gen_Main,Mebuki,0,0,0,,Entonces, no estaba equivocada…
+Dialogue: 0,0:09:49.23,0:09:52.51,Gen_Main,Mochiko,0,0,0,,Y una cosa más…\N¿Te cuento un dato extra de regalo?
+Dialogue: 0,0:09:52.61,0:09:53.99,Gen_Main,Mebuki,0,0,0,,¡Sí, quiero saberlo!
+Dialogue: 0,0:09:54.07,0:09:55.67,Gen_Main,Mochiko,0,0,0,,Es un trato especial, ¿eh?
+Dialogue: 0,0:09:55.74,0:10:01.16,Gen_Main,Mochiko,0,0,0,,El secreto de cómo logró Kurumi\Nuna ganancia enorme antes de conocerte…
+Dialogue: 0,0:10:02.41,0:10:04.75,Gen_Main,Mochiko,0,0,0,,En su operación con el AUD/JPY,
+Dialogue: 0,0:10:05.44,0:10:07.50,Gen_Main,Mochiko,0,0,0,,Kurumi se endeudó y ganó la apuesta.
+Dialogue: 0,0:10:08.37,0:10:09.67,Gen_Main,Mebuki,0,0,0,,¡¿Se endeudó?!
+Dialogue: 0,0:10:10.00,0:10:12.21,Gen_Main,Mebuki,0,0,0,,¿De verdad hizo algo así?
+Dialogue: 0,0:10:12.30,0:10:15.29,Gen_Main,Mochiko,0,0,0,,Calculo que pidió prestado\Nmás de un millón de yenes.
+Dialogue: 0,0:10:15.39,0:10:18.43,Gen_Main,Mochiko,0,0,0,,Tiene esa carita tan tierna,\Npero es toda una apostadora.
+Dialogue: 0,0:10:18.51,0:10:22.69,Gen_Main,Mebuki,0,0,0,,¿Una apostadora?\NO sea que ganó por pura suerte.
+Dialogue: 0,0:10:34.45,0:10:36.70,Cart_A_Ari,CARTEL,0,0,0,,{\an10\3c&HBA7C76&\shad0\bord2\fs8\pos(321.8,128.84)}Hoy
+Dialogue: 0,0:10:34.45,0:10:36.70,Cart_A_Ari,CARTEL,0,0,0,,{\an7\c&H717171&\3c&HF7F7F7&\shad0\fs10\pos(208.28,201.04)}¿Hoy tampoco vas a ir a la universidad?
+Dialogue: 0,0:10:34.45,0:10:36.70,Cart_A_Tre,CARTEL,0,0,0,,{\c&H5E866E&\3c&H7AF5AA&\an7\shad0\fs10\pos(276.2,54.96)}Creo que mañana sí iré a clases.
+Dialogue: 0,0:10:36.70,0:10:39.57,Gen_Main,Mebuki,0,0,0,,¡Ignorado! ¡No estoy para clases!
+Dialogue: 0,0:10:39.93,0:10:42.17,Gen_Main,Mebuki,0,0,0,,Maldita Señorita Suertuda…
+Dialogue: 0,0:10:42.25,0:10:45.00,Gen_Main,Mebuki,0,0,0,,Y eso que yo hasta leo libros…
+Dialogue: 0,0:10:45.08,0:10:47.62,Gen_Italics,Mebuki,0,0,0,,A mí lo único que me falta es suerte.
+Dialogue: 0,0:10:48.43,0:10:51.46,Gen_Main,Mebuki,0,0,0,,¡Ay, ya! ¡Qué molesto!
+Dialogue: 0,0:10:54.30,0:10:56.59,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fs30\c&H171619&\3c&HDCDFE2&\fnArial Black\bord4\pos(125.12,8.16)}Crisis financiera\N{\fs15}Convocan reunión de emergencia\Npor la crisis financiera
+Dialogue: 0,0:10:56.59,0:11:00.55,Gen_Italics,Mebuki,0,0,0,,¿Cómo voy a ir a una peluquería\Nsi no tengo dinero?
+Dialogue: 0,0:11:01.51,0:11:02.85,Gen_Italics,Mebuki,0,0,0,,Ahora que lo pienso…
+Dialogue: 0,0:11:03.65,0:11:07.91,Gen_Italics,Mebuki,0,0,0,,Oí que cortarse el pelo\Nahuyenta la mala suerte.
+Dialogue: 0,0:11:10.67,0:11:11.67,Gen_Main,Mebuki,0,0,0,,Listo.
+Dialogue: 0,0:11:11.98,0:11:13.74,Gen_Italics,Mebuki,0,0,0,,Entonces, ahora…
+Dialogue: 0,0:11:20.85,0:11:25.94,Gen_Italics,Mebuki,0,0,0,,Purificaré mi cuerpo\Npara atraer la buena suerte.
+Dialogue: 1,0:11:27.41,0:11:31.50,Gen_Italics,Mebuki,0,0,0,,Así que el USD/JPY\Nya debería estar bajando.
+Dialogue: 0,0:11:29.00,0:11:31.50,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H6D6D6F&\3c&HF6F3F3&\bord0\fs10\fad(146,143)\pos(176.6,142.36)}Seleccione su cuenta
+Dialogue: 0,0:11:33.22,0:11:34.72,Gen_Main,Mebuki,0,0,0,,¡¿110 yenes?!
+Dialogue: 0,0:11:34.72,0:11:36.72,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H38334A&\3c&H5F5797&\bord0\fs40\fax-0.2\blur1\frz24.04\pos(96.32,198.88)\frx350\fry18}Saldo
+Dialogue: 0,0:11:36.72,0:11:38.51,Gen_Main,Mebuki,0,0,0,,Bajé la guardia por completo.
+Dialogue: 0,0:11:38.59,0:11:40.53,Gen_Main,Mebuki,0,0,0,,Me quedan 30 000 yenes de vida.
+Dialogue: 0,0:11:40.60,0:11:43.47,Gen_Main,Mebuki,0,0,0,,¡¿Si sube aunque sea 0.1 yenes,\Nhabrá cierre forzoso?!
+Dialogue: 0,0:11:44.64,0:11:48.31,Gen_Main,Mochiko,0,0,0,,Y sobre todo, aunque falles,\Ntus padres pagarán.
+Dialogue: 0,0:11:49.65,0:11:51.23,Gen_Italics,Mebuki,0,0,0,,Cálmate.
+Dialogue: 0,0:11:51.31,0:11:55.44,Gen_Italics,Mebuki,0,0,0,,Primero, analiza con calma\Npor qué está subiendo.
+Dialogue: 0,0:11:55.53,0:11:57.46,Gen_Italics,Mebuki,0,0,0,,Si gano, no hay problema.
+Dialogue: 0,0:11:57.53,0:11:59.62,Gen_Italics,Mebuki,0,0,0,,Todavía no he perdido.
+Dialogue: 0,0:12:02.78,0:12:06.12,Gen_Main,Mebuki,0,0,0,,¡Ya sé! ¡Sube porque lo miro!
+Dialogue: 0,0:12:06.20,0:12:08.71,Gen_Main,Mebuki,0,0,0,,¡Entonces, apartaré la vista!
+Dialogue: 0,0:12:08.97,0:12:10.99,Gen_Italics,Mebuki,0,0,0,,Puede que sea verdad.
+Dialogue: 0,0:12:11.08,0:12:12.66,Gen_Italics,Mebuki,0,0,0,,Con esto debería bajar.
+Dialogue: 0,0:12:15.55,0:12:16.77,Gen_Main,Mebuki,0,0,0,,¡Ahí está!
+Dialogue: 0,0:12:16.84,0:12:19.38,Gen_Main,Mebuki,0,0,0,,¡Qué buena jugada\Npara aprovechar mi mala suerte!
+Dialogue: 0,0:12:21.70,0:12:24.19,Gen_Main,Mebuki,0,0,0,,¡No! ¡Si lo miro, vuelve a subir!
+Dialogue: 0,0:12:24.26,0:12:25.72,Gen_Main,Mebuki,0,0,0,,¡Aparto la vista otra vez!
+Dialogue: 0,0:12:27.43,0:12:28.44,Gen_Italics,Mebuki,0,0,0,,¡Otra vez!
+Dialogue: 0,0:12:28.69,0:12:30.19,Gen_Italics,Mebuki,0,0,0,,¡Otra vez!
+Dialogue: 0,0:12:30.49,0:12:31.82,Gen_Italics,Mebuki,0,0,0,,¡Otra vez!
+Dialogue: 0,0:12:34.94,0:12:38.70,Cart_A_Tre,CARTEL,0,0,0,,{\an2\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(320,299.84)}9 horas después
+Dialogue: 0,0:12:42.48,0:12:45.62,Gen_Main,Mebuki,0,0,0,,Apartar la vista no sirve de nada…
+Dialogue: 0,0:12:45.70,0:12:47.37,Gen_Main,Mebuki,0,0,0,,Solo me canso en vano.
+Dialogue: 0,0:12:48.05,0:12:49.87,Gen_Italics,Mebuki,0,0,0,,Al final, el USD/JPY…
+Dialogue: 0,0:12:50.44,0:12:54.04,Gen_Italics,Mebuki,0,0,0,,tardó siete horas en bajar,\Npero se recuperó en dos…
+Dialogue: 0,0:12:56.16,0:12:57.51,Gen_Main,Mebuki,0,0,0,,Ya…
+Dialogue: 0,0:13:00.51,0:13:02.26,Gen_Main,Mebuki,0,0,0,,Basta, por favor.
+Dialogue: 0,0:13:05.08,0:13:07.18,Gen_Main,Mebuki,0,0,0,,¡Pasó los 110 yenes por segunda vez!
+Dialogue: 0,0:13:15.12,0:13:16.23,Gen_Main,Mebuki,0,0,0,,¿Eh?
+Dialogue: 0,0:13:23.78,0:13:26.02,Gen_Main,Mochiko,0,0,0,,El USD/JPY bajará algún día.
+Dialogue: 0,0:13:42.67,0:13:45.72,Gen_Main,Mebuki,0,0,0,,¡Baja! ¡Sigue bajando!
+Dialogue: 0,0:13:46.03,0:13:49.26,Gen_Italics,Mebuki,0,0,0,,Si supero esto, no solo me salvaré…
+Dialogue: 0,0:13:49.35,0:13:51.85,Gen_Italics,Mebuki,0,0,0,,¡Por fin la suerte del cielo\Ndescendió sobre mí!
+Dialogue: 0,0:13:51.94,0:13:54.73,Gen_Italics,Mebuki,0,0,0,,Es un desplome milagroso\Nque me regaló Dios…
+Dialogue: 0,0:13:55.08,0:13:59.23,Gen_Italics,Mebuki,0,0,0,,Ya no pienso soltar\Nesta posición en corto.
+Dialogue: 0,0:14:00.24,0:14:03.45,Gen_Italics,narration,0,0,0,,Así, la subida del USD/JPY
+Dialogue: 0,0:14:04.05,0:14:07.33,Gen_Italics,narration,0,0,0,,marcó ese día 110 yenes por dólar…
+Dialogue: 0,0:14:07.98,0:14:10.63,Gen_Italics,narration,0,0,0,,y ese fue su "techo temporal".
+Dialogue: 0,0:14:19.71,0:14:23.84,Gen_Main,Kurumi,0,0,0,,Últimamente no te veo en clases.\N¿Vas bien con los créditos?
+Dialogue: 0,0:14:23.93,0:14:25.04,Gen_Main,Mebuki,0,0,0,,Sí.
+Dialogue: 0,0:14:25.64,0:14:29.03,Gen_Italics,Mebuki,0,0,0,,Con que me presten los apuntes,\Nlos créditos son pan comido.
+Dialogue: 0,0:14:29.70,0:14:30.77,Gen_Italics,Mebuki,0,0,0,,¡Qué rico!
+Dialogue: 0,0:14:30.85,0:14:33.83,Gen_Main,Kurumi,0,0,0,,Pero me alegra verte bien.
+Dialogue: 0,0:14:35.31,0:14:37.65,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fad(482,0)\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(9.28,263.04)}Kurumi\NSaldo de la cuenta FX\N3 611 715 yenes\N(Retiro: 1 000 000 de yenes)
+Dialogue: 0,0:14:37.65,0:14:39.48,Gen_Main,Kurumi,0,0,0,,Como te decía, Mochiko,
+Dialogue: 0,0:14:39.57,0:14:43.07,Gen_Main,Kurumi,0,0,0,,retiré un millón de yenes por si acaso\Npara cubrir los impuestos,
+Dialogue: 0,0:14:43.15,0:14:45.51,Gen_Main,Kurumi,0,0,0,,pero sigo pensando\Nque el USD/JPY va a subir.
+Dialogue: 0,0:14:48.33,0:14:51.29,Gen_Main,Kurumi,0,0,0,,Creo que el riesgo geopolítico\Nestá disminuyendo.
+Dialogue: 0,0:14:51.37,0:14:54.76,Gen_Main,Kurumi,0,0,0,,Y cuando termine la corrección\Ndel dólar por el QE3,
+Dialogue: 0,0:14:54.83,0:14:56.83,Gen_Main,Kurumi,0,0,0,,creo que por fin vendrá la subida.
+Dialogue: 0,0:14:57.32,0:14:59.91,Gen_Italics,Mebuki,0,0,0,,No entiendo nada de lo que dice.
+Dialogue: 0,0:15:00.00,0:15:01.95,Gen_Italics,Mebuki,0,0,0,,¡Seguro que lo dice por decir!
+Dialogue: 0,0:15:02.05,0:15:05.25,Gen_Main,Mochiko,0,0,0,,Así que ves la caída reciente\Ndel USD/JPY como una corrección.
+Dialogue: 0,0:15:05.34,0:15:08.41,Gen_Main,Mochiko,0,0,0,,Pero ¿eso no sería más un yen fuerte\Nque un dólar débil?
+Dialogue: 0,0:15:08.51,0:15:11.43,Gen_Main,Mochiko,0,0,0,,El Banco de Japón ya no puede\Nflexibilizar mucho más.
+Dialogue: 0,0:15:11.51,0:15:14.34,Gen_Main,Mochiko,0,0,0,,Aunque no está claro\Nhacia dónde se inclinará.
+Dialogue: 0,0:15:15.11,0:15:16.95,Gen_Italics,Mebuki,0,0,0,,¡Así se hace, Mochiko!
+Dialogue: 0,0:15:17.04,0:15:19.81,Gen_Italics,Mebuki,0,0,0,,¡No entiendo nada,\Npero parece que la está refutando!
+Dialogue: 0,0:15:20.13,0:15:24.27,Gen_Main,Kurumi,0,0,0,,Pues… yo creo que ya va a subir.
+Dialogue: 0,0:15:24.36,0:15:26.99,Gen_Main,Kurumi,0,0,0,,Ah, ya casi tengo clase.
+Dialogue: 0,0:15:28.03,0:15:29.09,Gen_Main,Kurumi,0,0,0,,Me voy.
+Dialogue: 0,0:15:30.49,0:15:32.52,Gen_Main,Mebuki,0,0,0,,Nos vemos.
+Dialogue: 0,0:15:35.85,0:15:39.76,Gen_Main,Mebuki,0,0,0,,Si Kurumi piensa comprar USD/JPY,\Nva a perder.
+Dialogue: 0,0:15:40.34,0:15:41.61,Gen_Main,Mochiko,0,0,0,,¿Por qué lo dices?
+Dialogue: 0,0:15:41.71,0:15:43.79,Gen_Main,Mebuki,0,0,0,,¡Porque ya agotó toda su suerte!
+Dialogue: 0,0:15:44.21,0:15:47.81,Gen_Main,Mebuki,0,0,0,,Hasta ahora, Kurumi ganó demasiado\Nsolo por pura suerte.
+Dialogue: 0,0:15:47.88,0:15:52.41,Gen_Main,Mebuki,0,0,0,,Por probabilidad, ahora es\Nmás factible que pierda.
+Dialogue: 0,0:15:52.51,0:15:55.69,Gen_Main,Mebuki,0,0,0,,En cambio, como yo tuve mala suerte\Nhasta ahora,
+Dialogue: 0,0:15:55.77,0:15:58.85,Gen_Main,Mebuki,0,0,0,,creo que es muy probable\Nque gane en grande con mi corto.
+Dialogue: 0,0:15:59.15,0:16:02.80,Gen_Main,Mebuki,0,0,0,,Si lanzas una moneda diez veces\Ny sale cara las diez veces seguidas,
+Dialogue: 0,0:16:02.90,0:16:06.31,Gen_Main,Mebuki,0,0,0,,es más probable que, por reacción,\Nsiga saliendo cruz, ¿no?
+Dialogue: 0,0:16:06.73,0:16:08.10,Gen_Main,Mebuki,0,0,0,,¡Esto es lo mismo!
+Dialogue: 0,0:16:17.04,0:16:19.17,Gen_Italics,Mochiko,0,0,0,,¡¿Cómo puede ser tan idiota?!
+Dialogue: 0,0:16:19.57,0:16:21.74,Gen_Italics,Mochiko,0,0,0,,Qué nivel de conversación tan bajo…
+Dialogue: 0,0:16:21.84,0:16:24.18,Gen_Italics,Mochiko,0,0,0,,Y entendió la probabilidad\Ncompletamente mal.
+Dialogue: 0,0:16:24.25,0:16:26.53,Gen_Italics,Mochiko,0,0,0,,¿Así logró graduarse\Nde la preparatoria?
+Dialogue: 0,0:16:26.92,0:16:29.35,Gen_Italics,Mochiko,0,0,0,,Admito que Kurumi tiene\Nuna suerte del demonio,
+Dialogue: 0,0:16:29.44,0:16:32.97,Gen_Italics,Mochiko,0,0,0,,pero decir que es solo suerte\Nes subestimarla demasiado.
+Dialogue: 0,0:16:34.10,0:16:35.97,Gen_Italics,Mochiko,0,0,0,,Aun así, por esta vez…
+Dialogue: 0,0:16:36.58,0:16:39.11,Gen_Main,Mochiko,0,0,0,,Sí, pienso exactamente lo mismo.
+Dialogue: 0,0:16:41.98,0:16:44.86,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H623B34&\3c&HF7F7F7&\bord0\fs14\fnArial Black\pos(20,112)}[Indicador] Indicador económico: índice manufacturero de la Fed de Nueva York
+Dialogue: 0,0:16:41.98,0:16:44.86,Cart_A_Tre,CARTEL,0,0,0,,{\an4\c&HFECFC5&\bord0\yshad2\xshad-1.5\3c&HDA735B&\pos(162.92,38.6)\4c&H7A3D36&}Noticias diarias
+Dialogue: 0,0:16:46.82,0:16:48.99,Gen_Main,Mebuki,0,0,0,,¡Por fin llegó!
+Dialogue: 0,0:16:48.99,0:16:50.61,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H444148&\3c&H5F5797&\bord0\fs40\fax-0.25\blur1.5\frx350\fry18\pos(52.8,217.12)\frz22.37}Saldo
+Dialogue: 0,0:16:50.92,0:16:54.38,Gen_Main,Mebuki,0,0,0,,Estoy en positivo. Me salvé.
+Dialogue: 0,0:16:55.60,0:16:58.50,Gen_Main,Mebuki,0,0,0,,¿Me salvé?\N¿Qué tontería estoy diciendo?
+Dialogue: 1,0:16:59.83,0:17:05.05,Gen_Italics,Mebuki,0,0,0,,¿Aguanté esos días infernales\Npara ganar unos míseros miles de yenes?
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\c&HA99A98&\pos(237.28,90.92)}Margen:
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\c&HA99A98&\pos(267.12,77.88)}Equidad:
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\c&HA99A98&\pos(259.6,113.96)}Margen libre:
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\pos(185,132)\c&HA99A98&}Posición
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\c&HA99A98&\pos(232.48,51.56)}Saldo:
+Dialogue: 0,0:17:02.63,0:17:03.75,Cart_A_Tre,CARTEL,0,0,0,,{\an4\shad0\bord0\frz-10.5\fax-0.02\fs15\c&HA99A98&\pos(292.2,136.6)}Nivel de margen (%):
+Dialogue: 0,0:17:06.45,0:17:08.09,Gen_Main,Mebuki,0,0,0,,¡No compensa!
+Dialogue: 0,0:17:08.18,0:17:10.72,Gen_Main,Mebuki,0,0,0,,¡No pienso cerrar\Ncon una ganancia tan miserable!
+Dialogue: 0,0:17:10.80,0:17:12.93,Gen_Main,Mebuki,0,0,0,,¡Voy a mantener esta posición en corto!
+Dialogue: 0,0:17:14.00,0:17:16.45,Gen_Main,Mebuki,0,0,0,,¡Con la fuerza de agarre de un gorila!
+Dialogue: 0,0:17:17.52,0:17:19.68,Gen_Main,Mebuki,0,0,0,,¡Sacaré una ganancia enorme\Nsea como sea!
+Dialogue: 0,0:17:20.44,0:17:24.44,Gen_Italics,narration,0,0,0,,En la mente de Mebuki no existía\Nla idea de retirarse.
+Dialogue: 0,0:17:25.54,0:17:32.22,Gen_Italics,narration,0,0,0,,Veía como un milagro divino\Nhaber sobrevivido al límite.
+Dialogue: 0,0:17:33.32,0:17:37.71,Gen_Italics,narration,0,0,0,,Por eso, esta caída del USD/JPY\Nera la voluntad de Dios.
+Dialogue: 0,0:17:38.20,0:17:44.75,Gen_Italics,narration,0,0,0,,Estaba convencida de que, si creía,\Nobtendría una gran victoria.
+Dialogue: 0,0:17:46.40,0:17:48.59,Gen_Main,Mebuki,0,0,0,,Esta subida es inevitable.
+Dialogue: 0,0:17:48.67,0:17:51.46,Gen_Main,Mebuki,0,0,0,,Si bajó demasiado de golpe,\Nes obvio que suba.
+Dialogue: 0,0:17:51.93,0:17:54.76,Gen_Italics,Mebuki,0,0,0,,No debo dejarme engañar\Npor una subida temporal.
+Dialogue: 0,0:17:54.84,0:17:57.42,Gen_Italics,Mebuki,0,0,0,,No voy a cerrar mi posición\Npor nada del mundo.
+Dialogue: 0,0:18:01.23,0:18:02.81,Cart_A_Tre,CARTEL,0,0,0,,{\an1\fs19\move(170,145,170,135,1,146)\c&H4B494E&\bord0\blur0.4\fad(146,1)}¡Compré USD/JPY! ¡60 lotes, fuego!
+Dialogue: 0,0:18:01.23,0:18:02.81,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H586760&\bord0\blur0.4\move(100,59,100,47,1,146)\fad(146,1)}Mensaje
+Dialogue: 0,0:18:03.07,0:18:04.39,Gen_Italics,Mebuki,0,0,0,,Ya veo…
+Dialogue: 0,0:18:05.20,0:18:08.98,Gen_Italics,Mebuki,0,0,0,,Kurumi, caíste en la trampa\Ncon esa posición en largo.
+Dialogue: 0,0:18:10.32,0:18:11.78,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H586760&\bord0\blur0.4\pos(100.6,46.64)}Mensaje
+Dialogue: 0,0:18:10.32,0:18:11.78,Cart_A_Tre,CARTEL,0,0,0,,{\an1\fs19\c&H4B494E&\bord0\\blur0.4\pos(177.4,138)}USD/JPY, ¿eh? Es cierto, parece que va a subir
+Dialogue: 0,0:18:11.78,0:18:14.09,Gen_Main,Mebuki,0,0,0,,¡¿Yasuko también?!
+Dialogue: 1,0:18:15.16,0:18:19.75,Gen_Main,Yasuko,0,0,0,,¿Qué? ¿Tanto alboroto por esto?
+Dialogue: 0,0:18:17.28,0:18:20.08,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fax-.4\c&H405050&\3c&HB7FDF4&\shad0\fs11\frz341.6\frx12\fry2\pos(439.68,74.88)}¡Para principiantes!
+Dialogue: 0,0:18:17.28,0:18:20.08,Cart_A_Verd,CARTEL,0,0,0,,{\an7\fax-.4\c&H405050&\3c&HB7FDF4&\shad0\fs15\frx12\fry2\pos(175.68,230.4)\frz337.1}¡Tuve 10 000 retuits!
+Dialogue: 0,0:18:17.28,0:18:20.08,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fax-.4\c&H405050&\3c&HB7FDF4&\fnArial Black\fs18\c&HF17963&\3c&HFFF6F1&\frx6\fry2\frz340\pos(368.96,129.6)} Cómo dibujar\N{\c&HE2ACF6&}manga viral
+Dialogue: 0,0:18:20.37,0:18:23.00,Gen_Main,Yasuko,0,0,0,,Parece que el USD/JPY va a subir,\Npero no compraré.
+Dialogue: 0,0:18:23.08,0:18:26.63,Gen_Main,Yasuko,0,0,0,,Estoy ocupada, no como\Nciertas universitarias ociosas.
+Dialogue: 0,0:18:26.71,0:18:28.10,Gen_Main,Mebuki,0,0,0,,Entonces, está bien.
+Dialogue: 0,0:18:28.17,0:18:31.26,Gen_Main,Mebuki,0,0,0,,Me preocupé porque pensé\Nque ibas a perder dinero otra vez.
+Dialogue: 0,0:18:31.34,0:18:33.04,Gen_Main,Yasuko,0,0,0,,Nadie te pidió que te metas.
+Dialogue: 0,0:18:33.13,0:18:36.01,Gen_Main,Yasuko,0,0,0,,Además, ¿tú crees\Nque el USD/JPY va a bajar?
+Dialogue: 0,0:18:36.09,0:18:39.41,Gen_Main,Mebuki,0,0,0,,¡Va a bajar! ¡Quiero creer\Nen esta posición en corto de USD/JPY!
+Dialogue: 0,0:18:39.51,0:18:42.46,Gen_Main,Mebuki,0,0,0,,¡Esta posición y yo hemos superado\Nmuchos apuros juntas!
+Dialogue: 0,0:18:42.56,0:18:46.29,Gen_Main,Yasuko,0,0,0,,Espera… ¿Ya tienes un corto abierto?\N¿Desde cuándo?
+Dialogue: 0,0:18:46.35,0:18:48.39,Gen_Main,Mebuki,0,0,0,,Desde principios del mes pasado.
+Dialogue: 0,0:18:48.48,0:18:52.69,Gen_Main,Yasuko,0,0,0,,¡Eso es desde antes de que subiera!\N¡¿Cómo tienes tanta fuerza de agarre?!
+Dialogue: 0,0:18:53.16,0:18:55.36,Gen_Main,Yasuko,0,0,0,,Mebuki, te lo digo por tu bien…
+Dialogue: 0,0:18:55.45,0:18:57.32,Gen_Main,Yasuko,0,0,0,,Corta esa posición ahora mismo.
+Dialogue: 0,0:18:57.41,0:18:59.63,Gen_Main,Mebuki,0,0,0,,¡¿Por qué me dices eso?!
+Dialogue: 0,0:18:59.70,0:19:01.66,Gen_Main,Yasuko,0,0,0,,¡Porque ya no piensas con calma!
+Dialogue: 0,0:19:01.74,0:19:04.09,Gen_Main,Yasuko,0,0,0,,¡Si sigue subiendo, lo perderás todo!
+Dialogue: 0,0:19:04.16,0:19:05.97,Gen_Main,Mebuki,0,0,0,,¡¿Tú qué vas a saber, Yasuko?!
+Dialogue: 0,0:19:06.04,0:19:09.43,Gen_Main,Mebuki,0,0,0,,¡Eres una novata\Nque empezó en el FX después de mí!
+Dialogue: 0,0:19:10.86,0:19:14.90,Gen_Main,Yasuko,0,0,0,,Ah, no… La verdad, yo opero en FX\Ndesde hace mucho.
+Dialogue: 0,0:19:14.97,0:19:16.73,Gen_Main,Mebuki,0,0,0,,¡No me vengas con mentiras!
+Dialogue: 0,0:19:16.80,0:19:18.78,Gen_Main,Mebuki,0,0,0,,¡Si nunca has ganado nada!
+Dialogue: 0,0:19:18.85,0:19:20.97,Gen_Main,Yasuko,0,0,0,,Eso es cierto, pero…
+Dialogue: 0,0:19:21.06,0:19:24.40,Gen_Main,Yasuko,0,0,0,,No quiero que cometas\Nlos mismos errores que yo.
+Dialogue: 0,0:19:25.09,0:19:27.57,Gen_Main,Mebuki,0,0,0,,Gracias, lo tendré en cuenta.
+Dialogue: 0,0:19:27.65,0:19:29.14,Gen_Main,Mebuki,0,0,0,,Suerte con tu manga.
+Dialogue: 0,0:19:34.50,0:19:35.68,Gen_Main,Yasuko,0,0,0,,Qué idiota.
+Dialogue: 0,0:19:39.62,0:19:42.33,Gen_Main,Mochiko,0,0,0,,¿Mebuki? ¿Qué pasa?
+Dialogue: 0,0:19:42.41,0:19:44.18,Gen_Italics,Mebuki,0,0,0,,Iré directo al grano.
+Dialogue: 0,0:19:44.27,0:19:46.58,Gen_Italics,Mebuki,0,0,0,,¿Hacia dónde crees\Nque se moverá el USD/JPY?
+Dialogue: 0,0:19:46.66,0:19:48.39,Gen_Italics,Mochiko,0,0,0,,Qué fastidio…
+Dialogue: 0,0:19:48.46,0:19:50.34,Gen_Main,Mochiko,0,0,0,,A ver, déjame revisar.
+Dialogue: 0,0:19:51.42,0:19:58.18,Cart_A_Tre,CARTEL,0,0,0,,{\an7\c&H8F7BB6&\3c&HB299E4&\bord0\blur0.3\fs12\pos(114.24,103.36)}Orden rápida
+Dialogue: 1,0:19:51.90,0:19:54.57,Gen_Italics,Mochiko,0,0,0,,¿Esta caída tan fuerte\Nfue por ventas de pánico?
+Dialogue: 1,0:19:54.67,0:19:58.18,Gen_Italics,Mochiko,0,0,0,,¿Y subió en V porque ya salieron\Nlos incautos que compraron caro?
+Dialogue: 0,0:19:58.26,0:20:01.65,Gen_Italics,Mochiko,0,0,0,,Parece que ya salió todo el lastre\Ny hay poca resistencia al alza.
+Dialogue: 0,0:20:01.72,0:20:03.89,Gen_Italics,Mochiko,0,0,0,,Si tuviera que elegir, compraría…
+Dialogue: 0,0:20:03.97,0:20:06.35,Gen_Main,Mochiko,0,0,0,,Es difícil decirlo.
+Dialogue: 0,0:20:06.72,0:20:08.51,Gen_Main,Mochiko,0,0,0,,¿Tú qué opinas, Mebuki?
+Dialogue: 0,0:20:08.60,0:20:11.02,Gen_Italics,Mebuki,0,0,0,,Yo creo que seguirá bajando.
+Dialogue: 0,0:20:11.11,0:20:15.44,Gen_Main,Mebuki,0,0,0,,Pero Kurumi y Yasuko\Ndicen que va a subir.
+Dialogue: 0,0:20:15.53,0:20:18.83,Gen_Italics,Mebuki,0,0,0,,Dime… ¿Esto va a subir?
+Dialogue: 0,0:20:18.91,0:20:22.71,Gen_Italics,Mochiko,0,0,0,,Vaya, así que aún tiene\Nesa posición de porquería.
+Dialogue: 0,0:20:23.05,0:20:24.79,Gen_Main,Mochiko,0,0,0,,No, va a bajar.
+Dialogue: 0,0:20:26.07,0:20:27.96,Gen_Main,Mebuki,0,0,0,,Entonces…
+Dialogue: 0,0:20:28.89,0:20:30.96,Gen_Main,Mochiko,0,0,0,,Me sumo a tu apuesta, Mebuki.
+Dialogue: 0,0:20:30.96,0:20:33.17,Cart_A_Tre,CARTEL,0,0,0,,{\fad(0,250)\an2\blur0.4\c&HADAEC0&\3c&H422EC0&\pos(564.48,312.64)}Compra
+Dialogue: 0,0:20:30.96,0:20:33.17,Cart_A_Tre,CARTEL,0,0,0,,{\fad(0,250)\c&H272335&\3c&HAAA9AB&\blur0.4\an2\pos(350.72,294.88)}Cerrar todo
+Dialogue: 0,0:20:30.96,0:20:33.17,Cart_A_Tre,CARTEL,0,0,0,,{\fad(0,250)\an2\blur0.4\c&H9A8778&\3c&HAE4221&\pos(127.04,314.56)}Venta
+Dialogue: 1,0:20:31.04,0:20:33.59,Gen_Main_Up,Mochiko,0,0,0,,Yo también entraré en corto\Nen el USD/JPY.
+Dialogue: 0,0:20:35.33,0:20:36.37,Gen_Main,Mochiko,0,0,0,,Acabo de hacerlo.
+Dialogue: 0,0:20:36.46,0:20:38.46,Gen_Italics,Mebuki,0,0,0,,¡Ahora somos compañeras!
+Dialogue: 0,0:20:38.55,0:20:40.68,Gen_Main,Mochiko,0,0,0,,Sí, así es.
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\an7\c&H7D7B7D&\3c&HD9D8D9&\bord0\fs13\pos(376.68,27.12)}Par de divisas: {\3c&HB8B8B9&}Todos
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H67625F&\3c&HD3CCBA&\bord0\fs13\pos(271,121)\an2}Volumen abierto
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H67625F&\bord0\fs13\an2\pos(72.92,119.88)}Par de divisas
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494241&\bord0\fs13\an2\pos(417,307)\an2}Volumen en orden
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\an7\c&H7D7B7D&\3c&HD9D8D9&\fs13\bord0\pos(177.08,27.64)}Compra/venta: {\3c&HB8B8B9&}Todas
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H464348&\bord0\fs13\pos(94,232)\an2}Lista de posiciones
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494241&\bord0\fs13\an2\an2\pos(561.2,307.16)}Precio de apertura
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H67625F&\3c&HD3CCBA&\bord0\fs13\an2\pos(416,120.2)}Volumen en orden
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H8C83D0&\bord0\fs13\3c&HF0EFF1&\pos(162.08,157.84)}Compra
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H67625F&\3c&HD3CCBA&\bord0\fs13\an2\pos(162.48,120.52)}Compra/venta
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\an1\bord0\c&H484449&\fs13\pos(48,65.64)}Resumen de posiciones
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H605E63&\fs10\bord0\shad0\an2\pos(60.12,271.84)}Número de posición:
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\an7\c&H686161&\3c&HC9C3B4&\bord0\fs16\fsp4\pos(54.08,23.12)}Filtrar
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494241&\bord0\fs13\an2\an2\pos(163.12,307.68)}Compra/venta
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494241&\bord0\fs13\an2\pos(69,308)\an2}Par de divisas
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H67625F&\3c&HD3CCBA&\bord0\fs13\an2\pos(560,120.92)}Precio promedio
+Dialogue: 0,0:20:40.68,0:20:42.68,Cart_A_Tre,CARTEL,0,0,0,,{\c&H494241&\bord0\fs13\an2\an2\pos(271.08,308)}Volumen abierto
+Dialogue: 0,0:20:42.96,0:20:44.43,Gen_Main,Mebuki,0,0,0,,¡Sí!
+Dialogue: 0,0:20:44.51,0:20:48.35,Gen_Main,Mebuki,0,0,0,,¡Sí! ¡Sí! ¡Ir en corto en USD/JPY\Nes lo correcto!
+Dialogue: 0,0:20:48.93,0:20:53.52,Gen_Italics,Mebuki,0,0,0,,Tengo de mi lado a una profesional\Ndel mercado: Mochiko.
+Dialogue: 0,0:20:54.16,0:20:57.80,Gen_Italics,Mebuki,0,0,0,,Kurumi, esta vez me toca ganar a mí.
+Dialogue: 0,0:20:58.65,0:21:00.70,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HB59E7B&\fs18\bord0\blur0.3\pos(320,121.44)}Estado de posiciones
+Dialogue: 0,0:20:58.65,0:21:00.70,Cart_A_Tre,CARTEL,0,0,0,,{\an8\3c&HE6D087&\fnImpact\b0\fsp2\fs18\blur0.4\c&HF5F1EC&\pos(320.6,4.04)}Yasuko
+Dialogue: 0,0:20:58.65,0:21:00.70,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HC6AC8B&\bord0\fs13\pos(316.32,172.88)}Sin posiciones
+Dialogue: 0,0:20:58.65,0:21:00.70,Cart_A_Verd,CARTEL,0,0,0,,{\an7\c&HC58C8C&\shad0\3c&HFEEBEB&\fs13\pos(356.48,225.6)}¿Mebuki\Nestará bien…?
+Dialogue: 0,0:21:00.95,0:21:02.95,Cart_A_Verd,CARTEL,0,0,0,,{\an7\c&H6EABC7&\shad0\3c&HD0FFFD&\fs13\pos(381.6,234.68)}¡Seguro que\Nva a bajar!
+Dialogue: 0,0:21:00.95,0:21:02.95,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fnImpact\b0\fsp2\fs18\blur0.4\3c&H8AD4E8&\shad0\c&HE6F1F5&\pos(321.88,2.76)}Mebuki
+Dialogue: 0,0:21:00.95,0:21:02.95,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H8EB6BF&\bord0\shad0\fs13\3c&HDAF6F8&\pos(313.44,142.8)}USD/JPY: venta de 20 lotes
+Dialogue: 0,0:21:00.95,0:21:02.95,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H80ADB7&\fs18\bord0\blur0.3\pos(320,121.44)}Estado de posiciones
+Dialogue: 0,0:21:00.95,0:21:02.95,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H8EB6BF&\bord2\fs13\3c&HEFFBFA&\pos(313.44,206.8)}Precio promedio: 106.632 yenes
+Dialogue: 1,0:21:01.13,0:21:06.15,Gen_Italics,narration,0,0,0,,El USD/JPY volvía a moverse\Nhacia un yen débil.
+Dialogue: 0,0:21:03.20,0:21:05.20,Cart_A_Verd,CARTEL,0,0,0,,{\an7\c&HAB5BC0&\shad0\3c&HFADAFC&\fs13\pos(234.72,267.68)}¡Sube!
+Dialogue: 0,0:21:03.20,0:21:05.20,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H887FA7&\bord0\shad0\fs13\3c&HDAF6F8&\pos(313.44,142.8)}USD/JPY: compra de 60 lotes
+Dialogue: 0,0:21:03.20,0:21:05.20,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fnImpact\b0\fsp2\fs18\blur0.4\3c&H9667E0&\shad0\pos(320.92,2.76)\c&HF0EAF3&}Kurumi
+Dialogue: 0,0:21:03.20,0:21:05.20,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H887FA7&\fs18\bord0\blur0.3\pos(320,121.44)}Estado de posiciones
+Dialogue: 0,0:21:03.20,0:21:05.20,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&H887FA7&\bord0\shad0\fs13\3c&HDAF6F8&\pos(313.44,206.48)}Precio promedio: 106.789 yenes
+Dialogue: 0,0:21:05.45,0:21:07.45,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HA57BA7&\bord0\shad0\fs13\pos(313.44,142.8)}USD/JPY: compra de 50 lotes
+Dialogue: 0,0:21:05.45,0:21:07.45,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fnImpact\b0\fsp2\fs18\blur0.4\3c&HDA5CD2&\shad0\pos(320.92,2.76)\c&HF0EAF3&}Mochiko
+Dialogue: 0,0:21:05.45,0:21:07.45,Cart_A_Verd,CARTEL,0,0,0,,{\an7\c&HAF57A0&\shad0\3c&HF5D8EB&\fs13\pos(250.36,227)}Parece que\Nya no bajará…
+Dialogue: 0,0:21:05.45,0:21:07.45,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HA57BA7&\bord2\shad0\fs13\pos(313.44,205.84)\3c&HF5EFF7&}Precio promedio: 106.832 yenes
+Dialogue: 0,0:21:05.45,0:21:07.45,Cart_A_Tre,CARTEL,0,0,0,,{\an8\c&HA57BA7&\fs18\bord0\blur0.3\pos(320,121.44)}Estado de posiciones
+Dialogue: 1,0:21:08.57,0:21:10.85,Gen_Italics_top,narration,0,0,0,,Kurumi, con su posición en largo,
+Dialogue: 0,0:21:09.83,0:21:11.83,Cart_A_Tre,CARTEL,0,0,0,,{\an3\fs16\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(605.76,257.6)}Kurumi\NBeneficio / Pérdida flotante: +456 600 yenes
+Dialogue: 1,0:21:12.73,0:21:16.73,Gen_Italics_top,narration,0,0,0,,y Mochiko, igual que ella,\Nestaban tranquilas…
+Dialogue: 0,0:21:15.46,0:21:17.46,Cart_A_Tre,CARTEL,0,0,0,,{\an1\fs16\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(36.16,253.76)}Mochiko\N Beneficio / Pérdida flotante: +359 000 yenes
+Dialogue: 1,0:21:17.79,0:21:22.58,Gen_Italics_top,narration,0,0,0,,Yasuko no tenía posiciones\Ny se mantenía alejada del mercado.
+Dialogue: 0,0:21:20.97,0:21:22.97,Cart_A_Tre,CARTEL,0,0,0,,{\an3\fs16\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(595.84,254.72)}Yasuko\NBeneficio / Pérdida flotante: 0 yenes
+Dialogue: 0,0:21:22.97,0:21:28.35,Cart_A_Tim,CARTEL,0,0,0,,{\an2\c&H506487&\3c&H6899AD&\fs17\frz-8.53\fax0.13\pos(182.92,216.36)}Universidad\NShinto
+Dialogue: 1,0:21:23.56,0:21:28.35,Gen_Italics,narration,0,0,0,,Y Mebuki, la única que se aferraba\Na su posición en corto…
+Dialogue: 0,0:21:28.35,0:21:34.36,Cart_A_Tre,CARTEL,0,0,0,,{\an7\fs10\blur0.4\3c&HF2F3F4&\shad0\c&H9E95E6&\pos(290.88,4.48)}Y = {\c&H979799&}PIB (ingreso nacional)\N{\c&HF1A5A4&} C = {\c&H979799&}consumo privado (compra de las familias)\N{\c&HDDF3D6&} I = {\c&H979799&}inversión privada (equipo de las empresas, viviendas, etc.)\N{\c&HB7FFF0&} G = {\c&H979799&}gasto público (obras públicas, sueldos de funcionarios, etc.)\N{\c&HF790E2&} X - {\c&HF9DFFB&}M = {\c&H979799&}exportaciones netas (exportaciones - importaciones)
+Dialogue: 1,0:21:28.73,0:21:31.95,Gen_Italics,narration,0,0,0,,quizá por el alivio de tener\Na Mochiko de su lado,
+Dialogue: 1,0:21:32.05,0:21:34.36,Gen_Italics,narration,0,0,0,,estaba sorprendentemente tranquila.
+Dialogue: 0,0:21:34.36,0:21:39.36,Cart_A_Tre,CARTEL,0,0,0,,{\an1\fad(0,396)\fs16\bord1.5\fscx90\blur0.5\3c&H1D1D1D&\pos(36.16,253.76)}Mebuki\NBeneficio / Pérdida flotante:  -258 100 yenes
+Dialogue: 1,0:21:34.77,0:21:40.86,Gen_Italics_top,narration,0,0,0,,Una de esas tardes tranquilas,\Nuna noticia bomba sacudió el mercado…
+Dialogue: 0,0:21:44.64,0:21:49.18,Gen_Italics,narration,0,0,0,,y en el gráfico del USD/JPY\Nse alzó una enorme columna de fuego.
+Dialogue: 0,0:23:15.75,0:23:19.96,Cart_A_Tre,CARTEL,0,0,0,,{\bord1\fs18}Traducción: Edward\NEdición: Antonio LB\NControl de calidad: Néstor Rubio
+Dialogue: 1,0:23:20.29,0:23:22.62,Gen_Main,Mebuki,0,0,0,,¡Mochiko!
+Dialogue: 0,0:23:21.13,0:23:34.98,Cart_A_Tre,CARTEL,0,0,0,,{\an8\fad(1397,1)\fnArial Black\fs30\c&HFFFFFF&\bord3\blur3\3c&HC4D92E&\pos(320,199.27)}Fiesta loca de flexibilización monetaria
+Dialogue: 0,0:23:21.13,0:23:34.98,Cart_A_Tre,CARTEL,0,0,0,,{\an2\fad(1397,1)\b0\c&HFFFFFF&\bord2\blur3\3c&HC4D92E&\pos(320,110)}Episodio ocho
+Dialogue: 1,0:23:22.71,0:23:24.67,Gen_Main,Mebuki,0,0,0,,¡¿Qué es una venta de pánico?!
+Dialogue: 1,0:23:24.76,0:23:27.33,Gen_Main,Mochiko,0,0,0,,Es cuando el mercado se desploma,\Nentras en pánico
+Dialogue: 1,0:23:27.43,0:23:29.51,Gen_Main,Mochiko,0,0,0,,y vendes tu posición a toda prisa.
+Dialogue: 1,0:23:29.60,0:23:31.07,Gen_Main,Mochiko,0,0,0,,¿Como tú ahora, Mebuki?
+Dialogue: 1,0:23:31.14,0:23:34.64,Gen_Main,Mebuki,0,0,0,,¡Estoy tan tranquila como un gorila!
+Dialogue: 0,0:23:34.98,0:23:44.99,Cart_A_Tre,CARTEL,0,0,0,,{\an1\c&H010000&\3c&HFFFFFF&\bord1.3\fs13\fscx85\pos(32,324)}Ilustración: Masakuni Igarashi
+Dialogue: 0,0:01:10.62,0:01:12.70,OPED_Lyrics,OP,0,0,0,,「ほんわかゆるふわJDによる ちょっとアブナイ（!?）
+Dialogue: 0,0:01:16.30,0:01:17.50,OPED_Lyrics,OP,0,0,0,,……え？ ちょっとまってさがらないの？
+Dialogue: 0,0:01:17.68,0:01:18.32,OPED_Lyrics,OP,0,0,0,,なに？ ちがう？
+Dialogue: 0,0:01:19.44,0:01:20.70,OPED_Lyrics,OP,0,0,0,,だめだこれまじでえ"え"え!!!!!!
+Dialogue: 0,0:01:21.62,0:01:23.22,OPED_Lyrics,OP,0,0,0,,ガチャッと刺さってナンピンホッパー
+Dialogue: 0,0:01:27.92,0:01:28.98,OPED_Lyrics,OP,0,0,0,,クレカで借りれる最高金額
+Dialogue: 0,0:01:29.40,0:01:30.46,OPED_Lyrics,OP,0,0,0,,生涯年収一括入金
+Dialogue: 0,0:01:32.16,0:01:33.32,OPED_Lyrics,OP,0,0,0,,メンタル粉々スムージー
+Dialogue: 0,0:01:33.46,0:01:34.86,OPED_Lyrics,OP,0,0,0,,ドル円ショート！ ドル円ショート！
+Dialogue: 0,0:01:39.50,0:01:40.78,OPED_Lyrics,OP,0,0,0,,ドル円ショート！ ドル円ショート！
+Dialogue: 0,0:01:40.78,0:01:42.30,OPED_Lyrics,OP,0,0,0,,＼なんで!? なんで!? なんで!? なんで!?／
+Dialogue: 0,0:01:45.44,0:01:48.14,OPED_Lyrics,OP,0,0,0,,一・十・百・千 楽になる
+Dialogue: 0,0:01:48.14,0:01:50.62,OPED_Lyrics,OP,0,0,0,,一万 十万 狂い出す
+Dialogue: 0,0:01:51.10,0:01:53.98,OPED_Lyrics,OP,0,0,0,,百万 千万 戻れない
+Dialogue: 0,0:01:55.54,0:01:57.20,OPED_Lyrics,OP,0,0,0,,「証拠金が不足しています」
+Dialogue: 0,0:02:07.32,0:02:08.88,OPED_Lyrics,OP,0,0,0,,ちっちゃいことは気にしない！
+Dialogue: 0,0:02:09.66,0:02:10.78,OPED_Lyrics,OP,0,0,0,,「ま、まだ慌てるような時間じゃない
+Dialogue: 0,0:21:51.18,0:21:56.88,OPED_Lyrics,ED,0,0,0,,ドル ドル ドル 円
+Dialogue: 0,0:21:56.88,0:22:01.59,OPED_Lyrics,ED,0,0,0,,円 円 円 ドル
+Dialogue: 0,0:22:01.59,0:22:02.28,OPED_Lyrics,ED,0,0,0,,ユーロ！
+Dialogue: 0,0:22:02.28,0:22:05.19,OPED_Lyrics,ED,0,0,0,,クローナ ポンド ルーブル ルピー
+Dialogue: 0,0:22:05.19,0:22:08.17,OPED_Lyrics,ED,0,0,0,,リンギット リヤル ディナール ウォン (ウォン！)
+Dialogue: 0,0:22:08.17,0:22:10.97,OPED_Lyrics,ED,0,0,0,,リラ ディルハム バーツ フラン
+Dialogue: 0,0:22:10.97,0:22:13.90,OPED_Lyrics,ED,0,0,0,,トゥグルグ ズウォティ リランゲニ (リランゲニ？)
+Dialogue: 0,0:22:13.90,0:22:16.68,OPED_Lyrics,ED,0,0,0,,コルナ フォリント ルフィア ニュルタム マナト ランド
+Dialogue: 0,0:22:16.68,0:22:19.60,OPED_Lyrics,ED,0,0,0,,タカ ペソ レフ ソル チャット 兌換マルク (マルク！)
+Dialogue: 0,0:22:19.60,0:22:22.26,OPED_Lyrics,ED,0,0,0,,アフガニ エスクード ルピア グリブナ
+Dialogue: 0,0:22:22.26,0:22:26.02,OPED_Lyrics,ED,0,0,0,,人民元 新ケツァル ボリビアーノ
+Dialogue: 0,0:22:26.02,0:22:31.40,OPED_Lyrics,ED,0,0,0,,カナダドル オーストラリアドル (フィジードル)
+Dialogue: 0,0:22:31.40,0:22:36.75,OPED_Lyrics,ED,0,0,0,,シンガポールドル ニュージーランドドル
+Dialogue: 0,0:22:36.75,0:22:39.53,OPED_Lyrics,ED,0,0,0,,アメリカドル
+Dialogue: 0,0:22:39.53,0:22:45.32,OPED_Lyrics,ED,0,0,0,,どるえんゆーろ どるえんゆーろ
+Dialogue: 0,0:22:45.32,0:22:50.98,OPED_Lyrics,ED,0,0,0,,どるえんゆーろ どるえんゆーろ
+Dialogue: 0,0:22:50.98,0:22:56.82,OPED_Lyrics,ED,0,0,0,,エンドルユーロ エンドルユーロ
+Dialogue: 0,0:22:56.82,0:23:02.67,OPED_Lyrics,ED,0,0,0,,エンドルユーロ エンドルユーロ
+Dialogue: 0,0:23:02.67,0:23:09.25,OPED_Lyrics,ED,0,0,0,,エンドルユーロ エンドルユーロ
+Dialogue: 0,0:23:09.25,0:23:12.10,OPED_Lyrics,ED,0,0,0,,ドル ドル ドル 円
+Dialogue: 0,0:23:12.10,0:23:15.00,OPED_Lyrics,ED,0,0,0,,(ドル ドル ドル 円)
+

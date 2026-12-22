@@ -42,6 +42,22 @@ class ProgressiveTest(unittest.TestCase):
     def ass(result):
         return Path(result["tracks"][0]["path"]).read_text(encoding="utf-8-sig")
 
+    def test_buffering_retry_survives_partial_track_and_refinement(self):
+        def partial(resolver, slot):
+            draft = self.draft(resolver, slot)
+            resolver.retry_stream = True
+            resolver.placements[slot]["method"] = "chapter"
+            return draft
+
+        with patch.object(Resolver, "resolve_slot", autospec=True, side_effect=partial), \
+                patch(TRANSLATE + "_google_translate_batch", return_value=["Blue sky"]):
+            preview = Resolver(self.store, self.settings, self.hint).run()
+        self.assertTrue(preview["tracks"])
+        self.assertTrue(preview["retry_when_buffered"])
+        with patch(TRANSLATE + "_llm_translate_batch", return_value=["Azure sky"]):
+            final = self.resolve(refinement=preview["refinement"])
+        self.assertTrue(final["retry_when_buffered"])
+
     def test_legacy_google_then_qwen_and_warm_resume(self):
         line = self.lines["OP"]
         key = "trans-v1:" + digest(json.dumps(["google", "", [line]], ensure_ascii=False).encode())
